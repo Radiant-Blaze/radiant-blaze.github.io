@@ -41,9 +41,9 @@
     "test:compatibility-assets": "node astro-tools/test-compatibility-assets.mjs"
   },
   "dependencies": {
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "js-yaml": "^5.5.0",
-    "mermaid": "12.3.0"
+    "mermaid": "12.4.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
