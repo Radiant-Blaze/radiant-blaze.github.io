@@ -272,6 +272,15 @@ def html_links(relative_path):
     return parser
 
 
+def contains_domain_link(anchors, domain):
+    for anchor in anchors:
+        href = anchor.get("href", "")
+        host = (urlparse(href).hostname or "").lower()
+        if host == domain or host.endswith(f".{domain}"):
+            return True
+    return False
+
+
 def feed_alternates(parser):
     return [
         (link.get("type"), link.get("title"), link.get("href"))
@@ -325,8 +334,11 @@ def validate_discovery():
             require(category[field] in feed_html, "feed page is missing a direct link or copy URL")
     for label in ("COPY RSS URL", "COPY JSON URL", "COPY BLOG RSS URL", "COPY CTF JSON URL"):
         require(label in feed_html, f"feed page is missing copy control: {label}")
-    require("feedly.com" in feed_html and "inoreader.com" in feed_html,
-            "existing feed reader links are missing")
+    require(
+        contains_domain_link(feed_page.anchors, "feedly.com")
+        and contains_domain_link(feed_page.anchors, "inoreader.com"),
+        "existing feed reader links are missing",
+    )
     direct_urls = {anchor.get("href") for anchor in feed_page.anchors}
     require(expected_urls.issubset(direct_urls), "feed page direct subscription links are incomplete")
 
