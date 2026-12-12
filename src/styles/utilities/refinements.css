@@ -41,3 +41,83 @@
   min-height: 24px;
 }
 .content-toc summary { min-height: 24px; }
+
+.record-count.is-state-highlighted,
+[data-project-count].is-state-highlighted {
+  animation: rb-count-highlight var(--motion-highlight) var(--motion-pixel-ease);
+}
+@keyframes rb-count-highlight {
+  0%, 100% { text-shadow: none; }
+  45% { text-shadow: 1px 0 var(--accent-cyan), -1px 0 var(--accent-pink); }
+}
+
+button:not(:disabled):active,
+.pixel-button:active,
+.home-nav a:active,
+.quest-nav a:active,
+.portfolio-nav a:active,
+.portfolio-detail-nav-links a:active,
+.mobile-menu-toggle:active,
+.pixel-logo:active,
+.home-activity-item:active,
+.topic-card:active,
+.post-pager__link:active,
+.theme-checkbox:active + .theme-switch,
+.social-link:not(.is-pending):active,
+.feed-open:active,
+.portfolio-writeup-links a:active,
+.portfolio-text-link:active,
+.ctf-select-label select:active,
+.portfolio-project-controls select:active,
+.rb-404-pill:active,
+.rb-404-writeup:active,
+a[role="button"]:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--accent-pink);
+}
+.filter-pill:active:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-cyan), 2px 2px 0 var(--accent-pink);
+}
+.rb-404-pill:active:focus-visible,
+.rb-404-writeup:active:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-pink), 2px 2px 0 var(--accent-pink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero h1,
+  .home-activity-list > li:nth-child(-n + 3) .home-activity-item,
+  .record-count.is-state-highlighted,
+  [data-project-count].is-state-highlighted {
+    animation: none;
+  }
+  .hero h1,
+  .home-activity-list > li:nth-child(-n + 3) .home-activity-item {
+    opacity: 1;
+    transform: none;
+  }
+  .home-nav a:is(:hover, :focus-visible, :active),
+  .quest-nav a:is(:hover, :focus-visible, :active),
+  .portfolio-nav a:is(:hover, :focus-visible, :active),
+  .portfolio-detail-nav-links a:is(:hover, :focus-visible, :active),
+  .pixel-button:is(:hover, :focus-visible, :active),
+  button:not(:disabled):is(:hover, :focus-visible, :active),
+  .mobile-menu-toggle:active,
+  .pixel-logo:active,
+  .home-activity-item:is(:hover, :focus-visible, :active),
+  .quest-card:hover,
+  .topic-card:is(:hover, :focus-visible, :active),
+  .post-pager__link:is(:hover, :focus-visible, :active),
+  .theme-switch:is(:hover, :active),
+  .theme-checkbox:focus-visible + .theme-switch,
+  .social-link:not(.is-pending):is(:hover, :focus-visible, :active),
+  .feed-open:is(:hover, :focus-visible, :active),
+  .portfolio-writeup-links a:is(:hover, :focus-visible, :active),
+  .portfolio-text-link:is(:hover, :focus-visible, :active),
+  .ctf-select-label select:is(:hover, :focus-visible, :active),
+  .portfolio-project-controls select:is(:hover, :focus-visible, :active),
+  .rb-404-pill:is(:hover, :focus-visible, :active),
+  .rb-404-writeup:is(:hover, :focus-visible, :active),
+  a[role="button"]:is(:hover, :focus-visible, :active) {
+    transform: none !important;
+  }
+}

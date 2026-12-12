@@ -8,8 +8,10 @@ import QuestShell from "../../layouts/QuestShell.astro";
 import PlayerStats from "../../components/PlayerStats.astro";
 import { calculatePlayerStats } from "../../lib/player-stats";
 import { homeWriteupPageUrl } from "../../lib/home-selection";
+import { escapeHtml } from "../../lib/markdown";
 import {
   breadcrumbEntity,
+  CTF_FEED_ALTERNATES,
   itemListEntity,
   jsonLdGraph,
   personEntity,
@@ -30,7 +32,21 @@ const yearCounts = ctfs.reduce((counts, ctf) => {
   return counts;
 }, new Map<number, number>());
 const categories = [...new Set(ctfs.flatMap((ctf) => ctf.challenges || []).map((challenge) => challenge.category).filter(Boolean))].sort();
-const eventCards = ctfs.slice(0, pageSize).map(ctfCardHtml).join("");
+const eventCards = [...ctfs]
+  .sort((left, right) =>
+    String(right.date).localeCompare(String(left.date)) || left.title.localeCompare(right.title),
+  )
+  .slice(0, pageSize)
+  .map(ctfCardHtml)
+  .join("");
+const writeupLinks = ctfs
+  .flatMap((ctf) =>
+    (ctf.challenges || []).map(
+      (challenge: Record<string, any>) =>
+        `<a href="${homeWriteupPageUrl(ctf.id, challenge.file)}">${escapeHtml(challenge.title || challenge.file)}</a>`,
+    ),
+  )
+  .join("");
 const pagination = Array.from({ length: totalPages }, (_, index) => {
   const page = index + 1;
   return `<a class="pixel-button start-button" href="${page === 1 ? "ctf.html" : `ctf.html?pg=${page}`}"${page === 1 ? ' aria-current="page"' : ""}>${page}</a>`;
@@ -65,6 +81,7 @@ const paginationWithControls = totalPages > 1
   description={description}
   canonical={url}
   jsonLd={jsonLd}
+  feedAlternates={CTF_FEED_ALTERNATES}
   ogTitle="CTF Arena · Radiant Blaze"
   currentPage="ctf"
   bodyClass="listing-document"
@@ -90,12 +107,14 @@ const paginationWithControls = totalPages > 1
   <div class="page-grid quest-wrap">
     <section>
       <div class="quest-list" data-ctf-list aria-live="polite" set:html={eventCards}></div>
+      <nav class="sr-only" aria-label="All CTF writeups" set:html={writeupLinks}></nav>
       <nav class="ctf-pagination" data-ctf-pagination aria-label="CTF list pages" set:html={paginationWithControls}></nav>
     </section>
     <aside class="sidebar" data-ctf-aside>
       <PlayerStats stats={playerStats} variant="ctf" />
       <SaveFiles years={[...yearCounts]} hrefPrefix="ctf.html?year=" />
       <section class="pixel-panel"><h2>CATEGORIES</h2><nav class="region-list" data-category-list>{categories.map((name) => <a href={`search.html?topic=${encodeURIComponent(name!)}`}>{name!.toUpperCase()}</a>)}</nav></section>
+      <section class="pixel-panel"><h2>FEEDS</h2><nav class="region-list" aria-label="CTF feed subscriptions"><a href="/pages/feed.html">BROWSE ALL FEEDS</a><a href="/feeds/ctf.xml">CTF RSS XML</a><a href="/feeds/ctf.json">CTF JSON FEED</a></nav></section>
     </aside>
   </div>
   <Footer />

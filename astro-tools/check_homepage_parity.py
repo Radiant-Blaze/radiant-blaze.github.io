@@ -36,24 +36,6 @@ ROOT = Path(__file__).resolve().parents[1]
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 # `encodeURIComponent` leaves these unescaped, while `quote` would escape `!'()*`.
 URI_SAFE = "!'()*-._~"
-# The static third tile, and the literal fallback `index.astro` renders when no
-# content is published (it carries a preformatted date label, not a Date).
-SEARCH_TILE = {
-    "href": "pages/search.html",
-    "aria_label": "Search the archive",
-    "type": "SEARCH ARCHIVE",
-    "title": "Search the archive",
-}
-FALLBACK_FEATURE = {
-    "type": "WRITEUP",
-    "title": "Hackel",
-    "description": "Recover the flag by identifying a leaked one-bit classification rule from the training samples and decoding the resulting 496-bit stream as ASCII.",
-    "href": "/generated/writeups/ASIS-CTF-2026/Hackel.html",
-    "category": "CRYPTO",
-}
-FALLBACK_DATE_LABEL = "AUG 29, 2026"
-
-
 def encode_segment(value):
     return quote(value, safe=URI_SAFE)
 
@@ -137,7 +119,7 @@ def homepage_projection():
             writeups.append(
                 {
                     "type": "WRITEUP",
-                    "title": fields.get("title") or Path(file).stem,
+                    "title": f"{fields.get('title') or Path(file).stem} · {event['title']}",
                     "description": fields.get("description") or f"Writeup from {event['title']}.",
                     "href": f"/generated/writeups/{encode_segment(ctf_id)}"
                     f"/{encode_path(re.sub(r'\.md$', '', file, flags=re.IGNORECASE) + '.html')}",
@@ -146,45 +128,55 @@ def homepage_projection():
                 }
             )
 
+    activity = sorted([*posts, *writeups], key=lambda item: item["date"], reverse=True)[:4]
     latest_post = newest(posts)
     latest_writeup = newest(writeups)
-    return {"latest_post": latest_post, "latest_writeup": latest_writeup, "featured": latest_writeup or latest_post}
+    return {
+        "activity": activity,
+        "latest_post": latest_post,
+        "latest_writeup": latest_writeup,
+        "featured": latest_writeup or latest_post,
+    }
 
 
-def expected_tile(feature, date_label=None):
+def expected_activity(feature):
+    label = "blog post" if feature["type"] == "POST" else "ctf writeup"
+    activity_type = "BLOG POST" if feature["type"] == "POST" else "CTF WRITEUP"
     return {
         "href": feature["href"],
-        "aria_label": f"Read the latest {feature['type'].lower()}: {feature['title']}",
-        "type": f"LATEST {feature['type']}",
+        "aria_label": f"Read {label}: {feature['title']}",
+        "type": activity_type,
         "title": feature["title"],
         "description": feature["description"],
-        "date": date_label or format_date(feature["date"]),
-        "category": feature["category"].upper(),
+        "date": format_date(feature["date"]),
+        "category": feature["category"].upper() if feature["type"] == "WRITEUP" else feature["category"],
     }
 
 
 def tile_fields(node):
-    number = find_first(
-        node, lambda item: item.tag == "p" and "quest-number" in item.attrs.get("class", "").split()
+    activity_type = find_first(
+        node, lambda item: item.tag == "span" and "home-activity-type" in item.attrs.get("class", "").split()
     )
-    heading = find_first(node, lambda item: item.tag in ("h2", "h3"))
+    heading = find_first(node, lambda item: item.tag == "strong")
+    description = find_first(
+        node, lambda item: item.tag == "span" and "home-activity-description" in item.attrs.get("class", "").split()
+    )
     meta = find_first(
-        node, lambda item: item.tag == "div" and "quest-meta" in item.attrs.get("class", "").split()
+        node, lambda item: item.tag == "span" and "home-activity-meta" in item.attrs.get("class", "").split()
     )
-    spans = [item for item in children(meta) if item.tag == "span"] if meta else []
-    body = [
-        item
-        for item in children(node)
-        if item.tag == "p" and "quest-number" not in item.attrs.get("class", "").split()
-    ]
+    category = find_first(
+        meta,
+        lambda item: item.tag == "span" and "home-activity-category" in item.attrs.get("class", "").split(),
+    ) if meta else None
+    date = find_first(meta, lambda item: item.tag == "time") if meta else None
     return {
         "href": node.attrs.get("href", ""),
         "aria_label": node.attrs.get("aria-label", ""),
-        "type": text_content(number).strip() if number else "",
+        "type": text_content(activity_type).strip() if activity_type else "",
         "title": text_content(heading).strip() if heading else "",
-        "description": text_content(body[0]).strip() if body else "",
-        "date": text_content(spans[0]).strip() if spans else "",
-        "category": text_content(spans[1]).strip() if len(spans) > 1 else "",
+        "description": text_content(description).strip() if description else "",
+        "date": text_content(date).strip() if date else "",
+        "category": text_content(category).strip() if category else "",
     }
 
 
@@ -297,18 +289,10 @@ def main():
     tiles = [
         tile_fields(node)
         for node in find_all(
-            root, lambda item: item.tag == "a" and "feature-tile" in item.attrs.get("class", "").split()
+            root, lambda item: item.tag == "a" and "home-activity-item" in item.attrs.get("class", "").split()
         )
     ]
-    expected_tiles = [
-        expected_tile(
-            projection["featured"] or FALLBACK_FEATURE,
-            None if projection["featured"] else FALLBACK_DATE_LABEL,
-        )
-    ]
-    if projection["latest_post"]:
-        expected_tiles.append(expected_tile(projection["latest_post"]))
-    expected_tiles.append(SEARCH_TILE)
+    expected_tiles = [expected_activity(feature) for feature in projection["activity"]]
 
     year_node = find_first(root, lambda item: item.tag == "span" and item.attrs.get("id") == "year")
     rendered_year = text_content(year_node).strip() if year_node else ""
@@ -337,8 +321,8 @@ def main():
     report = {
         "astro_url": args.astro_url,
         "status": status,
-        "featured_identity": (projection["featured"] or FALLBACK_FEATURE)["title"],
-        "featured_source": "content" if projection["featured"] else "index.astro fallback",
+        "featured_identity": projection["featured"]["title"] if projection["featured"] else None,
+        "featured_source": "content" if projection["featured"] else "empty",
         "expected_tiles": expected_tiles,
         "rendered_tiles": tiles,
         "expected_social": expected_social_links,

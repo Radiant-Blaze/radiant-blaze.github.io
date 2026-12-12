@@ -178,6 +178,6 @@ html.light-theme .theme-checkbox:not(:checked) + .theme-switch .moon-icon {
 .quest-intro {
   max-width: 720px;
   color: var(--muted);
-  font-size: 10px;
-  margin: 25px 0 0;
+  font: 15px/1.65 var(--font-reading);
+  margin: 18px 0 0;
 }

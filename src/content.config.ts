@@ -24,6 +24,7 @@ const writeups = defineCollection({
   schema: z.object({
     title: z.string().optional(),
     description: z.string().optional(),
+    date: z.coerce.date().optional(),
     category: z.string().optional(),
     points: z.union([z.number(), z.string()]).optional(),
     difficulty: z.union([z.number(), z.string()]).optional(),
@@ -31,6 +32,7 @@ const writeups = defineCollection({
     solves: z.union([z.string(), z.number()]).nullish(),
     tags: z.array(z.string()).default([]),
     author: z.string().optional(),
+    thumbnail: z.string().optional(),
   }),
 });
 

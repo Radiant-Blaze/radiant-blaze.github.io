@@ -1,12 +1,9 @@
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getCollection } from "astro:content";
-import { encodePath } from "./markdown";
+import { readArticleIndex } from "./article-index";
+import { postOutputPath, writeupOutputPath } from "./article-routes";
 
-type ArticleOrder = {
-  posts: string[];
-  ctfs: string[];
-};
+export { postOutputPath, postRoute, writeupOutputPath, writeupRoute } from "./article-routes";
 
 export type OrderedWriteup = {
   ctfId: string;
@@ -16,24 +13,9 @@ export type OrderedWriteup = {
   challengeFiles: string[];
 };
 
-export const postOutputPath = (entryId: string) => `generated/posts/${entryId}.html`;
-
-export const writeupOutputPath = (ctfId: string, challengeFile: string) =>
-  `generated/writeups/${ctfId}/${challengeFile.replace(/\.md$/i, ".html")}`;
-
-export const postRoute = (entryId: string) => `/${encodePath(postOutputPath(entryId))}`;
-
-export const writeupRoute = (ctfId: string, challengeFile: string) =>
-  `/${encodePath(writeupOutputPath(ctfId, challengeFile))}`;
-
 export async function getOrderedArticles() {
   const root = process.cwd();
-  const order = JSON.parse(
-    await readFile(path.join(root, "content/posts/index.json"), "utf8"),
-  ) as ArticleOrder;
-  const ctfOrder = JSON.parse(
-    await readFile(path.join(root, "content/ctfs/index.json"), "utf8"),
-  ) as ArticleOrder;
+  const order = await readArticleIndex(root);
 
   const [postEntries, writeupEntries, eventEntries] = await Promise.all([
     getCollection("posts"),
@@ -50,7 +32,7 @@ export async function getOrderedArticles() {
 
   const writeupArticles: OrderedWriteup[] = [];
   const orderedEvents = [];
-  for (const ctfId of ctfOrder.ctfs) {
+  for (const ctfId of order.ctfs) {
     const event = eventEntries.find(
       (item) => item.filePath && path.basename(path.dirname(item.filePath)) === ctfId,
     );

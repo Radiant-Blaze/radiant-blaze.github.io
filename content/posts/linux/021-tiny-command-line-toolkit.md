@@ -6,7 +6,6 @@ tags: [terminal, tooling, productivity]
 category: Linux
 difficulty: 3
 xp: 450
-thumbnail: /assets/quests/021-toolkit.png
 estimatedPlayTime: 8 min
 author: Radiant Blaze
 path: /pages/post.html

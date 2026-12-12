@@ -1,13 +1,10 @@
 import { convertMarkdown, escapeHtml as converterEscapeHtml } from "./markdown-converter/index.ts";
 
 export { convertMarkdown } from "./markdown-converter/index.ts";
+export { encodePath } from "./url.ts";
 
 export function escapeHtml(value: unknown) {
   return converterEscapeHtml(value);
-}
-
-export function encodePath(value: string) {
-  return value.split("/").map((segment) => encodeURIComponent(segment).replace(/[!'()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)).join("/");
 }
 
 export function formatDate(value: Date | string) {

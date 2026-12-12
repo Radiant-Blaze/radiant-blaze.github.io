@@ -1,9 +1,6 @@
 /* ===== Typography roles =====
-   Three bundled faces share the work instead of replacing Press Start 2P
-   everywhere: Press Start K carries display headings and blog body copy, SF
-   Pixelate carries interface labels, and November carries terminal/code text.
-   Sizes and spacing stay with the existing component rules unless a face needs
-   its own optical adjustment. */
+   Pixel faces carry display headings and interface labels; system sans-serif
+   keeps long-form prose readable, while monospace stays reserved for code. */
 /* Display. Single 400 weight, so avoid synthetic bold on headings that inherit
    a browser default of 700. */
 h1,
@@ -44,12 +41,11 @@ h1,
   font-family: var(--font-display);
   letter-spacing: -0.08em;
 }
-/* Blog reading column. Scope out .writeup-article so CTF writeups keep their
-   separate, larger system-ui reading treatment. */
+/* Blog prose matches the more readable CTF writeup treatment. */
 .quest-article:not(.writeup-article) {
-  font-family: var(--font-display);
-  font-size: 13px;
-  line-height: 1.85;
+  font-family: var(--font-reading);
+  font-size: 16px;
+  line-height: 1.78;
 }
 /* Code blocks and inline code use a normal-width system mono so YAML, Python,
    and command output stay comfortable to read. November's compressed glyphs

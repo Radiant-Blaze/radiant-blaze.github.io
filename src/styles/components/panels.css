@@ -151,9 +151,10 @@
   font-size: 10px;
   padding: 10px 12px;
   transition:
-    transform 0.1s,
-    background-color 0.15s,
-    color 0.15s;
+    transform var(--motion-interaction) var(--motion-pixel-ease),
+    box-shadow var(--motion-interaction) var(--motion-pixel-ease),
+    background-color var(--motion-interaction) var(--motion-pixel-ease),
+    color var(--motion-interaction) var(--motion-pixel-ease);
 }
 .filter-pill:hover,
 .filter-pill:focus-visible {

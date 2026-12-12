@@ -38,9 +38,9 @@
   font-size: 11px;
   text-decoration: none;
   transition:
-    transform 0.12s,
-    box-shadow 0.12s,
-    background-color 0.12s;
+    transform var(--motion-interaction) var(--motion-pixel-ease),
+    box-shadow var(--motion-interaction) var(--motion-pixel-ease),
+    background-color var(--motion-interaction) var(--motion-pixel-ease);
 }
 .social-icon { grid-row: 1 / -1; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--accent-cyan); background: var(--accent-cyan); color: var(--dark-shadow); }
 .social-icon svg { width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; }
@@ -70,7 +70,6 @@
   outline: 3px solid var(--accent-cyan-text);
   outline-offset: 3px;
 }
-.social-link:active { transform: translate(4px, 4px); box-shadow: none; }
 @media (max-width: 540px) {
   .listing-entry { display: block; padding: 16px; }
   .listing-entry__action { margin-top: 18px; }

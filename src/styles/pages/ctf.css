@@ -19,7 +19,6 @@
 .ctf-back a:focus-visible {
   color: var(--accent-cyan-text);
 }
-
 @media (max-width: 590px) {
   .ctf-back {
     margin-top: 20px;
@@ -164,11 +163,11 @@
   .portfolio-snapshot {
     padding: 16px;
   }
-  .portfolio-card.is-featured {
+  .portfolio-card {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
-  .portfolio-card.is-featured .portfolio-card-details {
+  .portfolio-card .portfolio-card-details {
     border-top: 2px dashed var(--muted);
     border-left: 0;
   }
@@ -236,43 +235,4 @@
   .top-bar.site-header > .top-controls {
     gap: 3px;
   }
-}
-
-/* Event cards list their writeups so every writeup is reachable from the
-   listing itself, with or without JavaScript. */
-.event-writeups {
-  display: grid;
-  gap: 4px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.event-writeups li {
-  min-width: 0;
-}
-.event-writeups a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  color: var(--text);
-  font-size: 8px;
-  line-height: 1.8;
-  text-decoration-color: var(--accent-cyan-text);
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-}
-.event-writeups a::before {
-  content: "▸";
-  margin-right: 6px;
-  color: var(--accent-cyan-text);
-}
-.event-writeups a:hover {
-  color: var(--accent-cyan-text);
-}
-.event-writeups a:focus-visible {
-  outline: 3px solid var(--accent-cyan-text);
-  outline-offset: 3px;
-}
-.light-theme .event-writeups a {
-  color: var(--light-text);
 }

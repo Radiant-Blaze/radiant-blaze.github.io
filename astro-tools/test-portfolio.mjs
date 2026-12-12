@@ -100,5 +100,8 @@ const ctfSectionHtml = /<section[^>]*id="ctf-field-notes"[\s\S]*?<\/section>/.ex
 const renderedEvents = [...ctfSectionHtml.matchAll(/class="portfolio-timeline-entry"/g)].length;
 assert.ok(renderedEvents <= 3, "no more than three CTF event entries are rendered");
 const renderedWriteupLists = [...ctfSectionHtml.matchAll(/<ul class="portfolio-writeup-links">([\s\S]*?)<\/ul>/g)];
-assert.ok(renderedWriteupLists.every(([, list]) => [...list.matchAll(/<li>/g)].length <= 5), "no CTF event renders more than five writeup links");
+assert.ok(
+  renderedWriteupLists.every(([, list]) => [...list.matchAll(/<li><a href="\/generated\/writeups\//g)].length <= 5),
+  "no CTF event renders more than five writeup links",
+);
 console.log("Portfolio content, configured section navigation/order, project filters, and shared footer passed.");

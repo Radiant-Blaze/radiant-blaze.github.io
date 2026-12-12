@@ -29,6 +29,16 @@ import {
 let params = new URLSearchParams();
 let requestedPage = 1;
 
+const highlightStateCount = (element) => {
+  if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  element.classList.remove("is-state-highlighted");
+  requestAnimationFrame(() => {
+    if (element.isConnected && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      element.classList.add("is-state-highlighted");
+    }
+  });
+};
+
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Highlight query terms after escaping, so a query containing markup or regex
@@ -114,7 +124,7 @@ const ctfCard = (ctf, index = 0) => {
   const difficulty = Math.max(0, Math.min(5, parseInt(ctf.difficulty, 10) || 0));
   const stars = difficultyMeter(difficulty);
   const viewportVariant = ctfViewportVariant(ctf, index);
-  return `<article class="quest-card listing-entry listing-entry--event"><div class="event-viewport event-viewport--${viewportVariant}" aria-hidden="true"><img class="event-viewport__screen" src="/assets/ctf-animations/static/${viewportVariant}.svg" data-animated-src="/assets/ctf-animations/${viewportVariant}.svg" data-static-src="/assets/ctf-animations/static/${viewportVariant}.svg" width="64" height="64" loading="lazy" decoding="async" alt="" /></div><div class="listing-entry__main"><div class="event-kicker"><span class="quest-number">CTF EVENT</span></div><h2>${escapeHtml(ctf.title)}</h2><p class="listing-event">${escapeHtml(ctf.event || "INDEPENDENT EVENT")}</p><p>${escapeHtml(ctf.description || "")}</p><ul class="event-writeups" aria-label="Writeups from ${escapeHtml(ctf.title)}">${(ctf.challenges || []).map((challenge) => `<li><a href="${writeupPageUrl(ctf.id, challenge.file)}">${escapeHtml(challenge.title || challenge.file)}</a></li>`).join("")}</ul><div class="event-stats"><span>${formatDate(ctf.date)}</span><span><b>${challengeCount}</b> ${challengeCount === 1 ? "CHALLENGE" : "CHALLENGES"}</span><span class="event-difficulty">${stars} DIFFICULTY</span></div></div><a class="listing-entry__action pixel-button start-button" href="ctf.html?ctf=${encodeURIComponent(ctf.id)}">ENTER EVENT <span aria-hidden="true">→</span></a></article>`;
+  return `<article class="quest-card listing-entry listing-entry--event"><div class="event-viewport event-viewport--${viewportVariant}" aria-hidden="true"><img class="event-viewport__screen" src="/assets/ctf-animations/static/${viewportVariant}.svg" data-animated-src="/assets/ctf-animations/${viewportVariant}.svg" data-static-src="/assets/ctf-animations/static/${viewportVariant}.svg" width="64" height="64" loading="lazy" decoding="async" alt="" /></div><div class="listing-entry__main"><div class="event-kicker"><span class="quest-number">CTF EVENT</span></div><h2>${escapeHtml(ctf.title)}</h2><p class="listing-event">${escapeHtml(ctf.event || "INDEPENDENT EVENT")}</p><p>${escapeHtml(ctf.description || "")}</p><div class="event-stats"><span>${formatDate(ctf.date)}</span><span><b>${challengeCount}</b> ${challengeCount === 1 ? "CHALLENGE" : "CHALLENGES"}</span><span class="event-difficulty">${stars} DIFFICULTY</span></div></div><a class="listing-entry__action pixel-button start-button" href="ctf.html?ctf=${encodeURIComponent(ctf.id)}">ENTER EVENT <span aria-hidden="true">→</span></a></article>`;
 };
 
 const emptyMessage = (value) => `<div class="rb-404-search-empty" role="status"><p class="rb-404-status">SYSTEM ERROR // 404</p><div class="rb-404-tv-wrap" role="img" aria-label="Retro television displaying a lost signal"><div class="rb-404-tv"><div class="rb-404-antenna" aria-hidden="true"><span class="rb-404-antenna-shadow"></span><span class="rb-404-antenna-left"></span><span class="rb-404-antenna-right"></span><i class="rb-404-tip-left"></i><i class="rb-404-tip-right"></i></div><div class="rb-404-display"><div class="rb-404-screen"><span>NO SIGNAL</span><b>404</b></div><div class="rb-404-screen-pattern" aria-hidden="true"></div></div><div class="rb-404-controls" aria-hidden="true"><span class="rb-404-button rb-404-button-one"></span><span class="rb-404-button rb-404-button-two"></span><div class="rb-404-speakers"><i></i><i></i><i></i><i></i><i></i></div></div><div class="rb-404-base" aria-hidden="true"><span></span><span></span></div></div></div><strong class="rb-404-search-title">${value}</strong><small>TRY ANOTHER TAG OR SEARCH TERM.</small></div>`;
@@ -605,7 +615,7 @@ const renderArena = (ctfs, ctf, requestedId, searchQuery, requestedPage, fullCtf
   let eventPage = requestedPage;
   const matchesCategory = (ctf, value) => value === "all" || ctf.challenges.some((challenge) => challenge.category === value);
   const selectedYear = params.get("year") || "";
-  const renderEvents = () => {
+  const renderEvents = (highlight = false) => {
     let filtered = ctfs.filter((item) => matchesCategory(item, category?.value || "all"));
     const mode = sort?.value || "recent";
     filtered = [...filtered].sort((left, right) => mode === "name"
@@ -617,7 +627,10 @@ const renderArena = (ctfs, ctf, requestedId, searchQuery, requestedPage, fullCtf
           : String(right.date).localeCompare(String(left.date)));
     const slice = pageSlice(filtered, eventPage);
     eventPage = slice.currentPage;
-    if (count) count.textContent = `${plural(filtered.length, "EVENT")} · ${plural(filtered.reduce((total, item) => total + challengeTotal(item), 0), "WRITEUP")} · PAGE ${slice.currentPage} OF ${slice.totalPages}`;
+    if (count) {
+      count.textContent = `${plural(filtered.length, "EVENT")} · ${plural(filtered.reduce((total, item) => total + challengeTotal(item), 0), "WRITEUP")} · PAGE ${slice.currentPage} OF ${slice.totalPages}`;
+      if (highlight) highlightStateCount(count);
+    }
     list.innerHTML = slice.shown.map(ctfCard).join("") || emptyMessage("NO CTF EVENTS MATCH THAT FILTER.");
     refreshCtfAnimations();
     if (pagination) pagination.innerHTML = paginationHtml(filtered.length, slice.currentPage, (page) => {
@@ -636,7 +649,7 @@ const renderArena = (ctfs, ctf, requestedId, searchQuery, requestedPage, fullCtf
     category?.value && category.value !== "all" ? url.searchParams.set("category", category.value) : url.searchParams.delete("category");
     url.searchParams.delete("pg");
     history.replaceState(null, "", url);
-    renderEvents();
+    renderEvents(true);
   };
   if (sort) { sort.value = params.get("sort") || "recent"; sort.addEventListener("change", updateEventFilters); }
   if (category) { category.value = params.get("category") || "all"; category.addEventListener("change", updateEventFilters); }
@@ -780,6 +793,7 @@ const initDeferredCtfFilters = (generation) => {
       cleanup();
       try {
         renderModel(model);
+        highlightStateCount(document.querySelector("[data-ctf-count]"));
       } catch (error) {
         console.error("[radiant-blaze:pages] The archive could not be rendered.", error);
       }

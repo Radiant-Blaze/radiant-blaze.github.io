@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   homePostPageUrl,
   homeWriteupPageUrl,
+  selectLatestActivity,
   selectHomepageProjection,
 } from "../src/lib/home-selection.ts";
 
@@ -29,6 +30,13 @@ assert.equal(projection.latestPost.title, "post-index-first");
 assert.equal(projection.latestWriteup.title, "event-order-first-challenge-first");
 assert.equal(projection.featured, projection.latestWriteup);
 assert.equal(selectHomepageProjection([], []).featured, null);
+assert.deepEqual(
+  selectLatestActivity([
+    { title: "older", date: new Date("2026-08-01T00:00:00Z") },
+    { title: "newer", date: new Date("2026-09-01T00:00:00Z") },
+  ], 4).map((item) => item.title),
+  ["newer", "older"],
+);
 assert.equal(
   homePostPageUrl("linux/a post & note.md"),
   "/generated/posts/linux/a%20post%20%26%20note.html",

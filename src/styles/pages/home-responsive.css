@@ -97,29 +97,22 @@
     padding-top: 90px;
   }
   .hero-copy {
-    font-size: 9px;
+    font-size: 15px;
   }
-  .status-panel {
-    gap: 15px;
-    padding: 18px;
+  .home-activity {
+    width: min(100% - 28px, 1000px);
+    padding: 14px;
   }
-  .status-panel-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  .home-activity-list {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .feature-tile {
-    aspect-ratio: auto;
-    min-height: 190px;
-    padding: 14px 12px;
+  .home-activity-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
-  .feature-tile h2 {
-    font-size: 13px;
-  }
-  .feature-tile p {
-    font-size: 7px;
-  }
-  .panel-title {
-    font-size: 8px;
+  .home-activity-tools {
+    justify-content: space-between;
+    width: 100%;
   }
   footer {
     flex-direction: column;
@@ -130,11 +123,4 @@
 
 @media (max-width: 590px) {
   .hero-role { margin-top: -8px; font-size: 7px; }
-  .hero-actions { width: 100%; }
-  .hero-actions .pixel-button { flex: 1 1 auto; text-align: center; }
-  .status-panel-actions { flex: 1 1 100%; justify-content: flex-start; }
-  .status-panel-header .loading-dots { margin-left: auto; }
-  .home-project-heading { align-items: start; flex-direction: column; gap: 6px; }
-  .home-project-card { padding: 15px 13px; }
-  .home-project-card > p:not(.quest-number) { font-size: 8px; }
 }

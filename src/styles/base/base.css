@@ -3,13 +3,19 @@
   --font-ui: "SF Pixelate", "Press Start 2P", monospace;
   --font-terminal: "November", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --font-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-reading: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --motion-interaction: 120ms;
+  --motion-entrance: 180ms;
+  --motion-highlight: 180ms;
+  --motion-pixel-ease: steps(3, end);
 
   --dark-ink: #171329;
   --dark-panel: #272044;
   --dark-shadow: #0b0815;
   --dark-text: #fff7de;
   --dark-muted: #baaed6;
-  --dark-grid: rgba(255, 255, 255, 0.055);
+  --dark-grid: rgba(255, 255, 255, 0.08);
 
   --light-ink: #fff7de;
   --light-panel: #fffdf3;

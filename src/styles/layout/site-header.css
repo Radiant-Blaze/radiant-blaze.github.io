@@ -96,11 +96,11 @@ footer {
   font-size: 11px;
   text-decoration: none;
   transition:
-    transform 0.12s steps(2, end),
-    color 0.12s steps(2, end),
-    background-color 0.12s steps(2, end),
-    border-color 0.12s steps(2, end),
-    box-shadow 0.12s steps(2, end);
+    transform var(--motion-interaction) var(--motion-pixel-ease),
+    color var(--motion-interaction) var(--motion-pixel-ease),
+    background-color var(--motion-interaction) var(--motion-pixel-ease),
+    border-color var(--motion-interaction) var(--motion-pixel-ease),
+    box-shadow var(--motion-interaction) var(--motion-pixel-ease);
 }
 .home-nav a::before,
 .quest-nav a::before {
@@ -154,6 +154,9 @@ footer {
   box-shadow: 5px 5px 0 var(--accent-pink);
   font-size: 14px;
   text-decoration: none;
+  transition:
+    transform var(--motion-interaction) var(--motion-pixel-ease),
+    box-shadow var(--motion-interaction) var(--motion-pixel-ease);
 }
 
 .top-controls {
@@ -175,7 +178,9 @@ footer {
   color: var(--text);
   cursor: pointer;
   transition:
-    color 0.1s steps(2, end);
+    color var(--motion-interaction) var(--motion-pixel-ease),
+    transform var(--motion-interaction) var(--motion-pixel-ease),
+    box-shadow var(--motion-interaction) var(--motion-pixel-ease);
 }
 .mobile-menu-toggle:hover {
   color: var(--accent-pink-text);
@@ -277,9 +282,9 @@ footer {
   padding: 12px 11px;
   text-decoration: none;
   transition:
-    transform 0.1s,
-    box-shadow 0.1s,
-    background-color 0.25s;
+    transform var(--motion-interaction) var(--motion-pixel-ease),
+    box-shadow var(--motion-interaction) var(--motion-pixel-ease),
+    background-color var(--motion-interaction) var(--motion-pixel-ease);
 }
 
 .pixel-button:hover,

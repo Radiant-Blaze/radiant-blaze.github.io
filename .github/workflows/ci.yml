@@ -55,7 +55,7 @@ jobs:
         run: npm ci
 
       - name: Audit dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
 
       # The parity and JSON compatibility scripts invoke `python`, which the
       # runner may expose as `python3` only. Aliasing keeps the documented npm
@@ -84,6 +84,9 @@ jobs:
       - name: Build site
         run: npm run build
 
+      - name: Validate RSS and JSON feeds
+        run: npm run check:feeds
+
       - name: Check SEO
         run: npm run check:seo
 
@@ -103,6 +106,9 @@ jobs:
           npm run test:home-selection
           npm run test:related
           npm run test:player-stats
+          npm run test:feeds
+          npm run test:feed-projection
+          npm run test:digest
 
       - name: Route and output parity
         run: |

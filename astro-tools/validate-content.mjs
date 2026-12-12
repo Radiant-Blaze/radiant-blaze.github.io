@@ -19,7 +19,7 @@ const POST_FIELDS = new Set([
   "thumbnail", "estimatedPlayTime", "author", "path",
 ]);
 const WRITEUP_FIELDS = new Set([
-  "title", "description", "category", "points", "difficulty", "flag", "solves", "tags", "author",
+  "title", "description", "date", "category", "points", "difficulty", "flag", "solves", "tags", "author", "thumbnail",
 ]);
 const EVENT_FIELDS = new Set([
   "title", "event", "date", "difficulty", "url", "description", "challenges",
@@ -37,6 +37,7 @@ export const STATIC_ROUTES = new Set([
   "/pages/post.html",
   "/pages/search.html",
   "/pages/writeup.html",
+  "/pages/feed.html",
   "/portfolio/",
   "/topics.html",
   "/rss.xml",
@@ -118,6 +119,10 @@ export function inspectFrontmatter(kind, data, file) {
       const problem = checkNumberish(data, field);
       if (problem) issues.push(warning(file, field, problem.warning));
     }
+    for (const field of ["thumbnail"]) {
+      const problem = checkString(data, field);
+      if (problem) issues.push(error(file, field, problem.error));
+    }
     const category = checkString(data, "category", { allowEmpty: false });
     if (category?.error) issues.push(error(file, "category", category.error));
     issues.push(...tagChecks(data, file));
@@ -125,6 +130,13 @@ export function inspectFrontmatter(kind, data, file) {
 
   if (kind === "writeup") {
     for (const field of ["title", "description", "category", "author"]) {
+      const problem = checkString(data, field);
+      if (problem) issues.push(error(file, field, problem.error));
+    }
+    if (data.date !== undefined && data.date !== null && !isDateValue(data.date)) {
+      issues.push(error(file, "date", "must be a valid YYYY-MM-DD date"));
+    }
+    for (const field of ["thumbnail"]) {
       const problem = checkString(data, field);
       if (problem) issues.push(error(file, field, problem.error));
     }

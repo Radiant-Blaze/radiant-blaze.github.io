@@ -17,6 +17,7 @@ import {
   jsonLdGraph,
   personEntity,
   SITE_DESCRIPTION,
+  SITE_NAME,
   webPageEntity,
   websiteEntity,
 } from "../../../../lib/seo";
@@ -72,7 +73,7 @@ const {
   flag: flagValue,
   tags: challengeTags,
   author,
-} = getWriteupPresentation(challenge, challengeFile, eventTitle);
+} = getWriteupPresentation(challenge, challengeFile, eventTitle, SITE_NAME);
 const route = writeupRoute(ctfId, challengeFile);
 const url = `https://radiant-blaze.github.io${route}`;
 // Keep the browser/SEO title inside the ~65-character guideline: long

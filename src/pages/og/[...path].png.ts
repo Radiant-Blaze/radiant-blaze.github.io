@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import sharp from "sharp";
 import { getOrderedArticles, postOutputPath, writeupOutputPath } from "../../lib/article-data";
 import { getPostPresentation, getWriteupPresentation } from "../../lib/article-metadata";
+import { SITE_NAME } from "../../lib/seo";
 import { formatDate } from "../../lib/markdown";
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, renderOgSvg } from "../../lib/og";
 
@@ -16,7 +17,7 @@ export async function getStaticPaths() {
 
   return [
     ...posts.map(({ entry }) => {
-      const { title, category } = getPostPresentation(entry.data);
+      const { title, category } = getPostPresentation(entry.data, SITE_NAME);
       return {
         params: { path: postOutputPath(entry.id).replace(/\.html$/i, "") },
         props: { title, category, meta: formatDate(entry.data.date) } satisfies OgProps,
@@ -24,7 +25,7 @@ export async function getStaticPaths() {
     }),
     ...writeups.map(({ ctfId, challengeFile, entry, event }) => {
       const eventTitle = event.data.title;
-      const { title, category } = getWriteupPresentation(entry.data, challengeFile, eventTitle);
+      const { title, category } = getWriteupPresentation(entry.data, challengeFile, eventTitle, SITE_NAME);
       return {
         params: { path: writeupOutputPath(ctfId, challengeFile).replace(/\.html$/i, "") },
         props: {

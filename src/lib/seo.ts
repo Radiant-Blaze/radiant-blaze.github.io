@@ -1,5 +1,6 @@
 import site from "../../content/site.json";
 import portfolioSettings from "../../content/portfolio/config.json";
+import { SITE_NAME, SITE_URL } from "./site-constants";
 
 /**
  * Structured-data builders for the site's pages.
@@ -10,8 +11,7 @@ import portfolioSettings from "../../content/portfolio/config.json";
  * cannot supply a property simply omit it.
  */
 
-export const SITE_URL = "https://radiant-blaze.github.io";
-export const SITE_NAME = "Radiant Blaze";
+export { SITE_NAME, SITE_URL } from "./site-constants";
 export const AUTHOR_NAME = portfolioSettings.displayName;
 export const AUTHOR_ALTERNATE_NAME = SITE_NAME;
 export const PERSON_ID = `${SITE_URL}/#person`;
@@ -20,6 +20,29 @@ export const SITE_DESCRIPTION =
   "CTF writeups, Linux field notes, and software build logs from Talha Ahmed's cybersecurity and programming journey.";
 export const RSS_FEED_URL = `${SITE_URL}/rss.xml`;
 export const JSON_FEED_URL = `${SITE_URL}/feed.json`;
+export const BLOG_RSS_FEED_URL = `${SITE_URL}/feeds/blog.xml`;
+export const BLOG_JSON_FEED_URL = `${SITE_URL}/feeds/blog.json`;
+export const CTF_RSS_FEED_URL = `${SITE_URL}/feeds/ctf.xml`;
+export const CTF_JSON_FEED_URL = `${SITE_URL}/feeds/ctf.json`;
+
+export type FeedAlternate = {
+  type: "application/rss+xml" | "application/feed+json";
+  title: string;
+  href: string;
+};
+
+export const ALL_FEED_ALTERNATES: FeedAlternate[] = [
+  { type: "application/rss+xml", title: "Radiant Blaze", href: RSS_FEED_URL },
+  { type: "application/feed+json", title: "Radiant Blaze", href: JSON_FEED_URL },
+];
+export const BLOG_FEED_ALTERNATES: FeedAlternate[] = [
+  { type: "application/rss+xml", title: "Radiant Blaze Blog", href: BLOG_RSS_FEED_URL },
+  { type: "application/feed+json", title: "Radiant Blaze Blog", href: BLOG_JSON_FEED_URL },
+];
+export const CTF_FEED_ALTERNATES: FeedAlternate[] = [
+  { type: "application/rss+xml", title: "Radiant Blaze CTF Writeups", href: CTF_RSS_FEED_URL },
+  { type: "application/feed+json", title: "Radiant Blaze CTF Writeups", href: CTF_JSON_FEED_URL },
+];
 
 type Entity = Record<string, unknown>;
 
