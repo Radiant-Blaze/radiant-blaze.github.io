@@ -22,6 +22,11 @@
     "test:home-selection": "node --experimental-strip-types astro-tools/test_home_selection.mjs",
     "test:related": "node --experimental-strip-types astro-tools/test-related-content.mjs",
     "test:player-stats": "node --experimental-strip-types astro-tools/test-player-stats.mjs",
+    "test:feeds": "node --experimental-strip-types astro-tools/test-feeds.mjs",
+    "test:feed-projection": "node --experimental-strip-types astro-tools/test-feed-projection.mjs",
+    "digest": "node --experimental-strip-types astro-tools/generate-digest.mjs",
+    "test:digest": "node --experimental-strip-types astro-tools/test-digest.mjs",
+    "check:feeds": "python astro-tools/check-feeds.py",
     "check:ctf-projection": "node astro-tools/check_ctf_projection.mjs",
     "check:homepage-parity": "python astro-tools/check_homepage_parity.py",
     "check:phase5h": "node astro-tools/check_phase5h.mjs",
@@ -43,11 +48,19 @@
   "dependencies": {
     "astro": "^7.4.14",
     "js-yaml": "^5.5.0",
-    "mermaid": "12.4.0"
+    "mermaid": "12.4.0",
+    "parse5": "7.3.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1",
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }

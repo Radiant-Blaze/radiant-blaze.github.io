@@ -2,6 +2,7 @@
 // Compatibility shell for the retired /pages/post.html?post=... viewer.
 // Static hosting cannot redirect query-string URLs, so this page resolves the
 // legacy query at runtime and forwards to the generated Astro article route.
+import { ALL_FEED_ALTERNATES } from "../../lib/seo";
 ---
 <!doctype html>
 <html lang="en">
@@ -12,6 +13,7 @@
     <meta name="theme-color" content="#171329" />
     <title>Post · Radiant Blaze</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {ALL_FEED_ALTERNATES.map((feed) => <link rel="alternate" type={feed.type} title={feed.title} href={feed.href} />)}
     <style>
       html { background: #171329; color: #e8e4ff; }
       body { display: grid; min-height: 100vh; margin: 0; place-items: center; font: 14px/1.7 system-ui, sans-serif; }

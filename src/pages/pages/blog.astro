@@ -10,6 +10,7 @@ import { calculatePlayerStats } from "../../lib/player-stats";
 import { homePostPageUrl } from "../../lib/home-selection";
 import {
   breadcrumbEntity,
+  BLOG_FEED_ALTERNATES,
   itemListEntity,
   jsonLdGraph,
   personEntity,
@@ -59,6 +60,7 @@ const paginationWithControls = totalPages > 1
   description={description}
   canonical={url}
   jsonLd={jsonLd}
+  feedAlternates={BLOG_FEED_ALTERNATES}
   ogTitle="Blog · Radiant Blaze"
   currentPage="blog"
   bodyClass="listing-document"
@@ -84,6 +86,7 @@ const paginationWithControls = totalPages > 1
       <PlayerStats stats={playerStats} variant="blog" />
       <SaveFiles years={[...yearCounts]} hrefPrefix="search.html?year=" />
       <section class="pixel-panel"><h2>CATEGORIES</h2><nav class="region-list" data-category-list>{categories.map((name) => <a href={`blog.html?category=${encodeURIComponent(name)}`}>{name.toUpperCase()}</a>)}</nav></section>
+      <section class="pixel-panel"><h2>FEEDS</h2><nav class="region-list" aria-label="Blog feed subscriptions"><a href="/pages/feed.html">BROWSE ALL FEEDS</a><a href="/feeds/blog.xml">BLOG RSS XML</a><a href="/feeds/blog.json">BLOG JSON FEED</a></nav></section>
     </aside>
   </div>
   <Footer />

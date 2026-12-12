@@ -32,7 +32,7 @@ Two details matter:
 - RSS needs `content:encoded` inside a CDATA block; a literal `]]>` must be split.
 - JSON Feed 1.1 accepts `content_html`; `summary` stays for clients that only show excerpts.
 
-The feed still uses the same ordering as the site: every published post and writeup, newest first, with a deterministic last-build date.
+The feed still uses the same ordering as the site: every published post and writeup is newest first, with item dates derived from authored post dates or CTF event dates.
 
 ## Social Cards as Build Artifacts
 

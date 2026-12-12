@@ -30,6 +30,16 @@ assert.ok(invalidDate.some((item) => item.field === "date" && /valid YYYY-MM-DD/
 const quotedNumeric = inspectFrontmatter("writeup", { title: "x", flag: "123456" }, file);
 assert.equal(quotedNumeric.filter((item) => item.field === "flag").length, 0, "quoted numeric flags are strings");
 
+assert.equal(
+  inspectFrontmatter("writeup", { title: "x", date: "2026-11-20" }, file).filter((item) => item.severity === "error").length,
+  0,
+  "writeup publication dates are accepted",
+);
+assert.ok(
+  inspectFrontmatter("writeup", { title: "x", date: "2026-13-40" }, file).some((item) => item.field === "date"),
+  "invalid writeup publication dates are rejected",
+);
+
 const unquotedNumeric = inspectFrontmatter("writeup", { title: "x", flag: 123456 }, file);
 const numericFlag = unquotedNumeric.find((item) => item.field === "flag");
 assert.ok(numericFlag && numericFlag.severity === "error", "unquoted numeric flag is rejected");

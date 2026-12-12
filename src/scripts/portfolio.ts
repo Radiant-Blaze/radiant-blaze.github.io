@@ -3,6 +3,16 @@
 // references stay scoped to one page instead of living for the whole session.
 let disposePage: (() => void) | null = null;
 
+const highlightStateCount = (element: HTMLElement | null): void => {
+  if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  element.classList.remove("is-state-highlighted");
+  window.requestAnimationFrame(() => {
+    if (element.isConnected && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      element.classList.add("is-state-highlighted");
+    }
+  });
+};
+
 export const initPage = (): void => {
   disposePage?.();
   disposePage = null;
@@ -25,7 +35,7 @@ export const initPage = (): void => {
   setValidFilter(category, params.get("projectCategory") || "");
   setValidFilter(technology, params.get("projectTechnology") || "");
 
-  const update = (syncUrl = true): void => {
+  const update = (syncUrl = true, highlight = false): void => {
     let visible = 0;
     for (const card of cards) {
       const matchesCategory = !category?.value || card.dataset.category === category.value;
@@ -37,7 +47,10 @@ export const initPage = (): void => {
       if (matches) visible++;
     }
 
-    if (count) count.textContent = `${visible} / ${cards.length} PROJECTS`;
+    if (count) {
+      count.textContent = `${visible} / ${cards.length} PROJECTS`;
+      if (highlight) highlightStateCount(count);
+    }
     if (empty) empty.hidden = visible > 0;
 
     if (syncUrl) {
@@ -50,13 +63,13 @@ export const initPage = (): void => {
     }
   };
 
-  category?.addEventListener("change", () => update());
-  technology?.addEventListener("change", () => update());
+  category?.addEventListener("change", () => update(true, true));
+  technology?.addEventListener("change", () => update(true, true));
   const onPopState = (): void => {
     const current = new URLSearchParams(location.search);
     setValidFilter(category, current.get("projectCategory") || "");
     setValidFilter(technology, current.get("projectTechnology") || "");
-    update(true);
+    update(true, true);
   };
   addEventListener("popstate", onPopState);
   update(true);

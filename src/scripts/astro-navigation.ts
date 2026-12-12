@@ -85,8 +85,12 @@ const runPageModules = async (main: HTMLElement, pageUrl: string): Promise<void>
       console.warn("[radiant-blaze] Ignoring a cross-origin page module.", source.href);
       continue;
     }
-    if (!source.pathname.startsWith("/_astro/") && !source.pathname.startsWith("/assets/js/")) {
-      console.warn("[radiant-blaze] Ignoring a page module outside the client asset roots.", source.href);
+    const isClientModule =
+      source.pathname.startsWith("/_astro/") ||
+      source.pathname.startsWith("/assets/js/") ||
+      source.pathname.startsWith("/src/");
+    if (!isClientModule) {
+      console.warn("[radiant-blaze] Ignoring a page module outside the client module roots.", source.href);
       continue;
     }
     const sourceUrl = source.href;
@@ -137,6 +141,37 @@ const syncHeadMetadata = (nextDocument: Document): void => {
     for (const duplicate of currentCanonicals) duplicate.remove();
   } else {
     for (const stale of currentCanonicals) stale.remove();
+  }
+
+  const isFeedAlternate = (element: Element): boolean =>
+    element.tagName === "LINK" &&
+    element.getAttribute("rel") === "alternate" &&
+    ["application/rss+xml", "application/feed+json"].includes(element.getAttribute("type") || "");
+  const feedKey = (element: Element): string =>
+    `${element.getAttribute("type")}:${element.getAttribute("title")}`;
+  const nextFeeds = new Map<string, Element>();
+  for (const element of nextHead.querySelectorAll("link")) {
+    if (isFeedAlternate(element)) nextFeeds.set(feedKey(element), element);
+  }
+  const currentFeeds = new Map<string, Element[]>();
+  for (const element of head.querySelectorAll("link")) {
+    if (!isFeedAlternate(element)) continue;
+    const key = feedKey(element);
+    if (!currentFeeds.has(key)) currentFeeds.set(key, []);
+    currentFeeds.get(key)?.push(element);
+  }
+  for (const [key, source] of nextFeeds) {
+    const targets = currentFeeds.get(key) ?? [];
+    let target = targets.shift();
+    if (!target) {
+      target = document.createElement("link");
+      head.append(target);
+    }
+    copyElement(target, source);
+    currentFeeds.set(key, targets);
+  }
+  for (const targets of currentFeeds.values()) {
+    for (const stale of targets) stale.remove();
   }
 
   // Structured data describes the page it was rendered for, so stale blocks

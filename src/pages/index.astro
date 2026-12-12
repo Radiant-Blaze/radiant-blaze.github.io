@@ -2,21 +2,12 @@
 import { ASSET_VERSION } from "../lib/assets";
 import ThemeBootstrap from "../components/ThemeBootstrap.astro";
 import "../styles/style.css";
-import { getHomepageProjection } from "../lib/home-data";
+import { getHomepageActivity } from "../lib/home-data";
 import { formatDate } from "../lib/markdown";
 import Footer from "../components/Footer.astro";
-import { jsonLdGraph, JSON_FEED_URL, personEntity, RSS_FEED_URL, serializeJsonLd, SITE_DESCRIPTION, websiteEntity } from "../lib/seo";
+import { ALL_FEED_ALTERNATES, jsonLdGraph, personEntity, serializeJsonLd, SITE_DESCRIPTION, websiteEntity } from "../lib/seo";
 
-const { latestWriteup, latestPost, featuredProject } = await getHomepageProjection();
-const feature = latestWriteup ?? latestPost ?? {
-  type: "WRITEUP" as const,
-  title: "Hackel",
-  description: "Recover the flag by identifying a leaked one-bit classification rule from the training samples and decoding the resulting 496-bit stream as ASCII.",
-  href: "/generated/writeups/ASIS-CTF-2026/Hackel.html",
-  dateLabel: "AUG 29, 2026",
-  category: "CRYPTO",
-};
-const featureDate = "dateLabel" in feature ? feature.dateLabel : formatDate(feature.date);
+const activity = await getHomepageActivity();
 const pageTitle = "Radiant Blaze — CTF Writeups & Linux Field Notes";
 const jsonLd = jsonLdGraph(personEntity(), websiteEntity(SITE_DESCRIPTION));
 ---
@@ -46,8 +37,7 @@ const jsonLd = jsonLdGraph(personEntity(), websiteEntity(SITE_DESCRIPTION));
     <meta name="twitter:description" content={SITE_DESCRIPTION} />
     <meta name="twitter:image" content="https://radiant-blaze.github.io/og-image.png" />
     <meta name="twitter:image:alt" content="Radiant Blaze pixel-art city banner" />
-    <link rel="alternate" type="application/rss+xml" title="Radiant Blaze — RSS feed" href={RSS_FEED_URL} />
-    <link rel="alternate" type="application/feed+json" title="Radiant Blaze — JSON feed" href={JSON_FEED_URL} />
+    {ALL_FEED_ALTERNATES.map((feed) => <link rel="alternate" type={feed.type} title={feed.title} href={feed.href} />)}
     <link rel="preload" href="/assets/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/press-start/press-start-k.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/sf-pixelate/sf-pixelate-bold.woff2" as="font" type="font/woff2" crossorigin />
@@ -83,41 +73,32 @@ const jsonLd = jsonLdGraph(personEntity(), websiteEntity(SITE_DESCRIPTION));
         <p class="hero-copy">A tiny corner of the internet<br />made with big pixels and bright ideas.</p>
         <p class="hero-role">Software development · cybersecurity · CTF field notes</p>
       </section>
-      <section class="status-panel" id="start" aria-label="Useful next steps">
-        <div class="status-panel-header">
-          <div class="status-status"><span class="status-light" aria-hidden="true"></span><span class="panel-title">LIVE LOADOUT</span></div>
-          <div class="hero-actions status-panel-actions">
-            <a class="pixel-button start-button" href={feature.href}>READ LATEST {feature.type}</a>
-            <a class="pixel-button" href="pages/ctf.html">EXPLORE CTFS</a>
-            <a class="pixel-button" href="portfolio/">VIEW PORTFOLIO</a>
+      <section class="home-activity" aria-labelledby="home-activity-title">
+        <div class="home-activity-header">
+          <div>
+            <p class="level-label home-activity-kicker"><span class="status-light" aria-hidden="true"></span><span>LATEST TRANSMISSIONS</span></p>
+            <h2 id="home-activity-title">RECENT ACTIVITY</h2>
           </div>
-          <span class="loading-dots" aria-hidden="true">→</span>
+          <div class="home-activity-tools">
+            <span class="home-activity-count">{String(activity.length).padStart(2, "0")} ENTRIES</span>
+            <a href="pages/feed.html">ALL UPDATES <span aria-hidden="true">→</span></a>
+          </div>
         </div>
-        <div class="status-panel-grid">
-          <a class="feature-tile feature-tile--primary" href={feature.href} data-latest-post aria-label={`Read the latest ${feature.type.toLowerCase()}: ${feature.title}`}><p class="quest-number">LATEST {feature.type}</p><h2>{feature.title}</h2><p>{feature.description}</p><div class="quest-meta"><span>{featureDate}</span><span><b>{feature.category.toUpperCase()}</b></span></div></a>
-          {latestPost && <a class="feature-tile" href={latestPost.href} aria-label={`Read the latest post: ${latestPost.title}`}><p class="quest-number">LATEST POST</p><h2>{latestPost.title}</h2><p>{latestPost.description}</p><div class="quest-meta"><span>{formatDate(latestPost.date)}</span><span><b>{latestPost.category.toUpperCase()}</b></span></div></a>}
-          <a class="feature-tile" href="pages/search.html" aria-label="Search the archive"><p class="quest-number">SEARCH ARCHIVE</p><h2>Search the archive</h2><p>Browse every post, writeup, and tag in one place to find the exact material you need.</p><div class="quest-meta"><span>NOW</span><span><b>DISCOVER</b></span></div></a>
-        </div>
+        {activity.length ? <ol class="home-activity-list">
+          {activity.map((item, index) => <li>
+            <a class:list={["home-activity-item", item.type === "BLOG POST" ? "home-activity-item--blog" : "home-activity-item--ctf"]} href={item.href} aria-label={`Read ${item.type.toLowerCase()}: ${item.title}`}>
+              <span class="home-activity-topline">
+                <span class:list={["home-activity-type", item.type === "BLOG POST" ? "home-activity-type--blog" : "home-activity-type--ctf"]}>{item.type}</span>
+                <span class="home-activity-index" aria-hidden="true">LOG {String(index + 1).padStart(2, "0")}</span>
+              </span>
+              <strong>{item.title}</strong>
+              <span class="home-activity-description">{item.description || "Open this entry for the full field notes."}</span>
+              <span class="home-activity-meta"><span class="home-activity-category">{item.category}</span><time datetime={item.date.toISOString()}>{formatDate(item.date)}</time></span>
+              <span class="home-activity-open">OPEN TRANSMISSION <span aria-hidden="true">→</span></span>
+            </a>
+          </li>)}
+        </ol> : <p class="home-activity-empty">No published updates yet.</p>}
       </section>
-      {featuredProject && (
-        <section class="home-project quest-wrap" aria-labelledby="home-project-title">
-          <div class="home-project-heading">
-            <p class="eyebrow">SELECTED WORK · FROM THE PORTFOLIO</p>
-            <a class="home-project-all" href="portfolio/">ALL PROJECTS →</a>
-          </div>
-          <a class="home-project-card" href={featuredProject.href} aria-label={`View project: ${featuredProject.title}`}>
-            <p class="quest-number">PROJECT · {featuredProject.category.toUpperCase()}</p>
-            <h2 id="home-project-title">{featuredProject.title}</h2>
-            <p>{featuredProject.description}</p>
-            {featuredProject.technologies.length > 0 && (
-              <ul class="home-project-tech" aria-label="Technologies">
-                {featuredProject.technologies.slice(0, 6).map((technology) => <li>{technology}</li>)}
-              </ul>
-            )}
-            <span class="home-project-action">VIEW PROJECT <span aria-hidden="true">→</span></span>
-          </a>
-        </section>
-      )}
       <Footer home />
     </main>
   </body>

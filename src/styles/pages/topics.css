@@ -86,8 +86,8 @@
   color: var(--text);
   text-decoration: none;
   transition:
-    transform 0.14s steps(2),
-    box-shadow 0.14s steps(2);
+    transform var(--motion-interaction) var(--motion-pixel-ease),
+    box-shadow var(--motion-interaction) var(--motion-pixel-ease);
 }
 .topic-card:hover,
 .topic-card:focus-visible {

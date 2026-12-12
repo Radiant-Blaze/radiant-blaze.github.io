@@ -1,0 +1,396 @@
+---
+import Footer from "../../components/Footer.astro";
+import QuestShell from "../../layouts/QuestShell.astro";
+import { getFeedItems } from "../../lib/feeds";
+import { formatDate } from "../../lib/markdown";
+import {
+  BLOG_JSON_FEED_URL,
+  BLOG_RSS_FEED_URL,
+  CTF_JSON_FEED_URL,
+  CTF_RSS_FEED_URL,
+  JSON_FEED_URL,
+  RSS_FEED_URL,
+  SITE_URL,
+} from "../../lib/seo";
+
+const items = (await getFeedItems()).map((item) => ({
+  ...item,
+  path: new URL(item.url).pathname,
+}));
+const title = "Recent Updates · Radiant Blaze";
+const description = "A readable feed of recent posts and CTF writeups from Radiant Blaze.";
+const canonical = `${SITE_URL}/pages/feed.html`;
+const feedScopes = [
+  {
+    id: "all",
+    title: "ALL CONTENT",
+    description: "Every published blog post and CTF writeup, newest first.",
+    feeds: [
+      { title: "RSS XML", url: RSS_FEED_URL, copy: "COPY RSS URL", open: "OPEN RSS XML" },
+      { title: "JSON FEED", url: JSON_FEED_URL, copy: "COPY JSON URL", open: "OPEN JSON FEED" },
+    ],
+  },
+  {
+    id: "blog",
+    title: "BLOG POSTS ONLY",
+    description: "Software, Linux, and security field notes.",
+    feeds: [
+      { title: "RSS XML", url: BLOG_RSS_FEED_URL, copy: "COPY BLOG RSS URL", open: "OPEN BLOG RSS XML" },
+      { title: "JSON FEED", url: BLOG_JSON_FEED_URL, copy: "COPY BLOG JSON URL", open: "OPEN BLOG JSON FEED" },
+    ],
+  },
+  {
+    id: "ctf",
+    title: "CTF WRITEUPS ONLY",
+    description: "Challenge writeups from published CTF events.",
+    feeds: [
+      { title: "RSS XML", url: CTF_RSS_FEED_URL, copy: "COPY CTF RSS URL", open: "OPEN CTF RSS XML" },
+      { title: "JSON FEED", url: CTF_JSON_FEED_URL, copy: "COPY CTF JSON URL", open: "OPEN CTF JSON FEED" },
+    ],
+  },
+];
+---
+<QuestShell
+  title={title}
+  description={description}
+  canonical={canonical}
+  bodyClass="listing-document feed-page"
+>
+  <section class="quest-hero quest-wrap">
+    <p class="eyebrow">LATEST TRANSMISSIONS · ONLINE</p>
+    <h1 class="quest-title">RECENT UPDATES</h1>
+    <p class="quest-intro">New posts and CTF writeups, newest first. Subscribe using a feed reader with RSS or JSON Feed.</p>
+    <p class="record-count">{items.length} POSTS AND WRITEUPS</p>
+  </section>
+  <div class="page-grid quest-wrap">
+    <section class="quest-list" aria-label="Recent posts and writeups">
+      {items.map((item) => <article class="quest-card listing-entry listing-entry--post feed-entry">
+        <div class="listing-entry__main">
+          <p class="quest-number">UPDATE · {item.category.toUpperCase()}</p>
+          <h2><a href={item.path}>{item.title}</a></h2>
+          <p>{item.description}</p>
+          <div class="listing-tags">{item.tags.map((tag) => <span class="listing-tag">#{tag.toUpperCase()}</span>)}</div>
+          <div class="quest-meta"><span>{formatDate(item.date)}</span><span><b>{item.author}</b></span></div>
+        </div>
+        <a class="listing-entry__action pixel-button start-button" href={item.path}>READ ARTICLE <span aria-hidden="true">→</span></a>
+      </article>)}
+    </section>
+    <aside class="sidebar">
+      <section class="pixel-panel feed-subscribe" aria-labelledby="feed-subscribe-title">
+        <div class="feed-subscribe__header">
+          <div>
+            <p class="feed-subscribe__eyebrow">YOUR NEXT TRANSMISSION</p>
+            <h2 id="feed-subscribe-title">SUBSCRIBE</h2>
+          </div>
+          <span class="feed-subscribe__count">3 FEEDS · 2 FORMATS</span>
+        </div>
+        <p class="feed-subscribe__intro">Choose what to follow, then open the feed or copy its URL into your reader.</p>
+        <div class="feed-scope-list">
+          {feedScopes.map((scope, index) => <section class:list={["feed-scope", `feed-scope--${scope.id}`]} aria-labelledby={`feed-scope-${scope.id}`}>
+            <div class="feed-scope__header">
+              <span class="feed-scope__index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <h3 id={`feed-scope-${scope.id}`}>{scope.title}</h3>
+                <p class="feed-scope-description">{scope.description}</p>
+              </div>
+            </div>
+            <div class="feed-format-list">
+              {scope.feeds.map((feed) => <div class="feed-format">
+                <a class="feed-open" href={feed.url} aria-label={`Open ${scope.title.toLowerCase()} ${feed.title}`}>
+                  <span class="feed-format__icon" aria-hidden="true">{feed.title === "RSS XML" ? "RSS" : "{ }"}</span>
+                  <span class="feed-open__label">
+                    <strong>{feed.title}</strong>
+                    <small>OPEN FEED <span aria-hidden="true">↗</span></small>
+                  </span>
+                </a>
+                <button class="feed-copy" type="button" data-copy-feed={feed.url} title={feed.copy} aria-label={`Copy ${scope.title.toLowerCase()} ${feed.title} URL`}>COPY URL</button>
+              </div>)}
+            </div>
+          </section>)}
+        </div>
+        <div class="feed-reader-help">
+          <p>Need a feed reader?</p>
+          <nav class="feed-readers" aria-label="Feed reader websites">
+            <a href="https://feedly.com" target="_blank" rel="noopener noreferrer">FEEDLY <span aria-hidden="true">↗</span></a>
+            <a href="https://www.inoreader.com" target="_blank" rel="noopener noreferrer">INOREADER <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+        <p class="feed-copy-status" role="status" aria-live="polite" data-copy-status></p>
+      </section>
+    </aside>
+  </div>
+  <Footer />
+  <style>
+    .feed-entry h2 a {
+      color: var(--text);
+      text-decoration-color: var(--accent-cyan-text);
+      text-underline-offset: 4px;
+    }
+    .feed-entry h2 a:hover,
+    .feed-entry h2 a:focus-visible {
+      color: var(--accent-cyan-text);
+    }
+    .feed-subscribe {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border-top: 6px solid var(--accent-cyan);
+      background:
+        linear-gradient(145deg, color-mix(in srgb, var(--accent-cyan) 7%, transparent), transparent 44%),
+        var(--panel);
+    }
+    .feed-subscribe__header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .feed-subscribe__eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent-cyan-text);
+      font: 700 8px/1.5 var(--font-ui);
+      letter-spacing: 0.06em;
+    }
+    .feed-subscribe h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .feed-subscribe__count {
+      flex: 0 0 auto;
+      padding: 6px 8px;
+      border: 1px solid color-mix(in srgb, var(--accent-cyan) 55%, transparent);
+      color: var(--accent-cyan-text);
+      font: 700 7px/1.4 var(--font-ui);
+      text-align: center;
+    }
+    .feed-subscribe__intro {
+      margin: 12px 0 4px;
+      color: var(--muted);
+      font: 12px/1.6 var(--font-code);
+    }
+    .feed-scope-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .feed-scope {
+      --scope-accent: var(--accent-cyan);
+      padding: 12px;
+      border: 1px solid color-mix(in srgb, var(--scope-accent) 42%, var(--shadow));
+      border-left: 4px solid var(--scope-accent);
+      background: color-mix(in srgb, var(--scope-accent) 5%, var(--panel));
+    }
+    .feed-scope--blog {
+      --scope-accent: var(--accent-pink);
+    }
+    .feed-scope--ctf {
+      --scope-accent: var(--accent-orange);
+    }
+    .feed-scope__header {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      align-items: start;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+    .feed-scope h3 {
+      margin: 0;
+      color: var(--scope-accent);
+      font: 700 9px/1.6 var(--font-ui);
+      letter-spacing: 0.03em;
+    }
+    .feed-scope__index {
+      display: grid;
+      min-height: 26px;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--scope-accent) 55%, transparent);
+      color: var(--scope-accent);
+      font: 700 8px/1 var(--font-ui);
+    }
+    .feed-scope-description {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font: 11px/1.45 var(--font-code);
+    }
+    .feed-format-list {
+      display: grid;
+      gap: 7px;
+    }
+    .feed-format {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .feed-open {
+      display: flex;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 48px;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 8px;
+      border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+      background: color-mix(in srgb, var(--shadow) 35%, var(--panel));
+      color: var(--text);
+      text-decoration: none;
+      transition:
+        border-color var(--motion-interaction) var(--motion-pixel-ease),
+        background-color var(--motion-interaction) var(--motion-pixel-ease),
+        transform var(--motion-interaction) var(--motion-pixel-ease),
+        box-shadow var(--motion-interaction) var(--motion-pixel-ease);
+    }
+    .feed-open:hover {
+      transform: translateX(2px);
+      border-color: var(--scope-accent);
+      background: color-mix(in srgb, var(--scope-accent) 10%, var(--panel));
+    }
+    .feed-open:focus-visible,
+    .feed-copy:focus-visible,
+    .feed-readers a:focus-visible {
+      outline: 3px solid var(--accent-cyan-text);
+      outline-offset: 3px;
+    }
+    .feed-format__icon {
+      display: grid;
+      flex: 0 0 34px;
+      min-height: 34px;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--scope-accent) 60%, transparent);
+      color: var(--scope-accent);
+      font: 700 8px/1 var(--font-ui);
+    }
+    .feed-open__label {
+      display: grid;
+      flex: 1 1 auto;
+      min-width: 0;
+      gap: 4px;
+    }
+    .feed-open__label strong {
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font: 700 8px/1.35 var(--font-ui);
+    }
+    .feed-open__label small {
+      color: var(--accent-cyan-text);
+      font: 700 7px/1.3 var(--font-ui);
+    }
+    .feed-copy {
+      min-width: 88px;
+      min-height: 48px;
+      padding: 7px 8px;
+      border: 2px solid var(--accent-pink);
+      background: color-mix(in srgb, var(--accent-pink) 10%, var(--panel));
+      box-shadow: 3px 3px 0 var(--shadow);
+      color: var(--text);
+      cursor: pointer;
+      font: 700 7px/1.5 var(--font-ui);
+      white-space: nowrap;
+      transition:
+        transform var(--motion-interaction) var(--motion-pixel-ease),
+        box-shadow var(--motion-interaction) var(--motion-pixel-ease),
+        background-color var(--motion-interaction) var(--motion-pixel-ease);
+    }
+    .feed-copy:hover {
+      transform: translate(2px, 2px);
+      background: color-mix(in srgb, var(--accent-pink) 22%, var(--panel));
+      box-shadow: 1px 1px 0 var(--shadow);
+    }
+    .feed-reader-help {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent);
+    }
+    .feed-reader-help > p {
+      margin: 0;
+      color: var(--muted);
+      font: 11px/1.5 var(--font-code);
+    }
+    .feed-readers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .feed-readers a {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px;
+      border: 1px solid color-mix(in srgb, var(--accent-cyan) 38%, transparent);
+      background: color-mix(in srgb, var(--accent-cyan) 6%, var(--panel));
+      color: var(--accent-cyan-text);
+      font: 700 7px/1.4 var(--font-ui);
+      text-align: center;
+      text-decoration: none;
+    }
+    .feed-readers a:hover {
+      border-color: var(--accent-cyan);
+      background: color-mix(in srgb, var(--accent-cyan) 13%, var(--panel));
+    }
+    .feed-copy-status {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: var(--accent-cyan-text);
+      font: 700 8px/1.5 var(--font-ui);
+    }
+    @media (max-width: 380px) {
+      .feed-subscribe {
+        padding: 14px;
+      }
+      .feed-subscribe__count {
+        font-size: 6px;
+      }
+      .feed-copy {
+        min-width: 82px;
+        padding-inline: 5px;
+        font-size: 6px;
+      }
+      .feed-open {
+        gap: 6px;
+        padding-inline: 6px;
+      }
+    }
+  </style>
+  <script is:inline>
+    (() => {
+      const status = document.querySelector("[data-copy-status]");
+      const fallbackCopy = (text) => {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        let copied = false;
+        try { copied = document.execCommand("copy"); } catch {}
+        area.remove();
+        return copied;
+      };
+
+      document.querySelectorAll("[data-copy-feed]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const text = button.getAttribute("data-copy-feed") || "";
+          let copied = false;
+          try {
+            if (navigator.clipboard?.writeText) {
+              await navigator.clipboard.writeText(text);
+              copied = true;
+            } else {
+              copied = fallbackCopy(text);
+            }
+          } catch {
+            copied = fallbackCopy(text);
+          }
+          if (status) status.textContent = copied ? "FEED URL COPIED" : "COPY FAILED — USE THE OPEN LINK";
+        });
+      });
+    })();
+  </script>
+</QuestShell>

@@ -191,8 +191,10 @@ const recordLinks = (title: string, links: { label: string; url: string }[]) => 
             <p class="portfolio-kicker">{ctf.event || ctf.title} · {ctf.challengeCount}</p>
             <h3>{ctf.title}</h3>
             {ctf.description && <p>{ctf.description}</p>}
-            <ul class="portfolio-writeup-links">{ctf.challenges.slice(0, section.challengeLimit ?? ctf.challenges.length).map((challenge) => <li><a href={homeWriteupPageUrl(ctf.id, challenge.file)}>{challenge.title || challenge.file} <span aria-hidden="true">→</span></a></li>)}</ul>
-            <a class="portfolio-text-link" href={`/pages/ctf.html?ctf=${encodeURIComponent(ctf.id)}`}>Browse event <span aria-hidden="true">→</span></a>
+            <ul class="portfolio-writeup-links">
+              {ctf.challenges.slice(0, section.challengeLimit ?? ctf.challenges.length).map((challenge) => <li><a href={homeWriteupPageUrl(ctf.id, challenge.file)}>{challenge.title || challenge.file} <span aria-hidden="true">→</span></a></li>)}
+              <li><a class="portfolio-text-link" href={`/pages/ctf.html?ctf=${encodeURIComponent(ctf.id)}`}>Browse event <span aria-hidden="true">→</span></a></li>
+            </ul>
           </div>
         </article>)}
       {ctfs.length === 0 && <p class="portfolio-empty">No published entries yet.</p>}

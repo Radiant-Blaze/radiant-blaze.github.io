@@ -228,6 +228,8 @@ const testThemeSwitch = async (session) => {
 
 const testSpaStability = async (session) => {
   await session.goto(`${PREVIEW}/`);
+  await session.evaluate(`localStorage.setItem("radiant-blaze-music-user-started", "true"); true`);
+  await session.goto(`${PREVIEW}/`);
   const routes = [
     "/pages/blog.html",
     "/pages/ctf.html",
@@ -272,6 +274,21 @@ const testSpaStability = async (session) => {
       } else if (route === "/") {
         assert.doesNotMatch(bodyClasses, /listing-document|search-document|content-document|topic-document/, "home must clear page classes");
         assert.equal(await session.evaluate('document.documentElement.classList.contains("search-has-filters")'), false, "home must clear search filters class");
+      }
+      if (route.includes("/generated/posts/") || route.includes("/writeups/")) {
+        const readerMusic = await session.evaluate(`(() => {
+          const button = document.querySelector(".rb-music-dock-play");
+          return {
+            audioSource: document.querySelector("audio[data-radiant-blaze-music]")?.getAttribute("src") ?? null,
+            playing: window.RadiantBlazeMusic?.state.playing ?? false,
+            playLabel: button?.getAttribute("aria-label") ?? null,
+            playDisplay: button ? getComputedStyle(button).display : "missing",
+          };
+        })()`);
+        assert.equal(readerMusic.audioSource, null, `${route} must not load a track before the reader presses play`);
+        assert.equal(readerMusic.playing, false, `${route} must not start music automatically`);
+        assert.equal(readerMusic.playLabel, "Play music", `${route} exposes an explicit play control`);
+        assert.notEqual(readerMusic.playDisplay, "none", `${route} shows the play control`);
       }
     }
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -538,6 +555,7 @@ const testTocAccordion = async (session) => {
 const testContentMusicPlacement = async (session) => {
   await session.goto(`${PREVIEW}${writeupUrl(CTF, DIAGRAM)}`);
   await session.waitFor('document.querySelector("#rb-music-root") && document.querySelector("#rb-music-root").parentElement?.classList.contains("content-sidebar")', "music in content sidebar");
+  await session.waitFor("window.RadiantBlazeMusic?.state.tracks.length > 0", "music manifest");
   const placement = await session.evaluate(`(() => {
     const sidebar = document.querySelector(".writeup-sidebar");
     const first = sidebar?.firstElementChild;
@@ -548,7 +566,27 @@ const testContentMusicPlacement = async (session) => {
   })()`);
   assert.equal(placement.firstId, "rb-music-root", "the music player leads the writeup sidebar");
   assert.ok(placement.order.indexOf("rb-music-root") < placement.order.findIndex((item) => item.includes("content-progress")), "music precedes reading progress");
-  return placement;
+  const ctfMusic = await session.evaluate(`({
+    source: document.querySelector("audio[data-radiant-blaze-music]")?.getAttribute("src") ?? null,
+    playing: window.RadiantBlazeMusic?.state.playing ?? false,
+    playLabel: document.querySelector(".rb-music-dock-play")?.getAttribute("aria-label") ?? null,
+  })`);
+  assert.equal(ctfMusic.source, null, "CTF writeup does not load a track automatically");
+  assert.equal(ctfMusic.playing, false, "CTF writeup playback waits for an explicit play action");
+  assert.equal(ctfMusic.playLabel, "Play music", "CTF writeup exposes the play action");
+
+  await session.goto(`${PREVIEW}/generated/posts/linux/021-tiny-command-line-toolkit.html`);
+  await session.waitFor('document.querySelector("#rb-music-root") && document.querySelector("#rb-music-root").parentElement?.classList.contains("content-sidebar")', "music in blog sidebar");
+  await session.waitFor("window.RadiantBlazeMusic?.state.tracks.length > 0", "blog music manifest");
+  const blogMusic = await session.evaluate(`({
+    source: document.querySelector("audio[data-radiant-blaze-music]")?.getAttribute("src") ?? null,
+    playing: window.RadiantBlazeMusic?.state.playing ?? false,
+    playLabel: document.querySelector(".rb-music-dock-play")?.getAttribute("aria-label") ?? null,
+  })`);
+  assert.equal(blogMusic.source, null, "blog article does not load a track automatically");
+  assert.equal(blogMusic.playing, false, "blog article playback waits for an explicit play action");
+  assert.equal(blogMusic.playLabel, "Play music", "blog article exposes the play action");
+  return { placement, ctfMusic, blogMusic };
 };
 
 const testMusicSingleton = async (session) => {

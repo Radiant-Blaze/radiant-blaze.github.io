@@ -19,6 +19,12 @@ export const homeWriteupPageUrl = (ctfId: string, file: string) =>
 const newestFirst = (left: HomeFeature, right: HomeFeature) =>
   right.date.getTime() - left.date.getTime();
 
+export function selectLatestActivity<T extends { date: Date }>(items: T[], limit = 4) {
+  return [...items]
+    .sort((left, right) => right.date.getTime() - left.date.getTime())
+    .slice(0, Math.max(0, limit));
+}
+
 export function selectHomepageProjection(posts: HomeFeature[], writeups: HomeFeature[]) {
   const latestPost = [...posts].sort(newestFirst)[0] ?? null;
   const latestWriteup = [...writeups].sort(newestFirst)[0] ?? null;

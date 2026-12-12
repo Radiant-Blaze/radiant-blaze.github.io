@@ -57,7 +57,18 @@ assert.equal(
   Math.min(5, model.ctfs.length),
   "SSR event card variant",
 );
+const renderedEventTitles = [...indexHtml.matchAll(
+  /<article\b(?=[^>]*\bclass="[^"]*\blisting-entry--event\b")[\s\S]*?<h2>([\s\S]*?)<\/h2>/g,
+)].map((match) => match[1]);
+const recentEventTitles = [...model.ctfs]
+  .sort((left, right) =>
+    String(right.date).localeCompare(String(left.date)) || left.title.localeCompare(right.title),
+  )
+  .slice(0, 5)
+  .map((ctf) => ctf.title);
+assert.deepEqual(renderedEventTitles, recentEventTitles, "SSR event cards use recent-first ordering");
 assert.ok(indexHtml.includes(`${challengeCount} WRITEUPS`));
+assert.ok(!indexHtml.includes("event-writeups"), "event cards do not preview individual writeups");
 for (const ctf of model.ctfs) assert.ok(indexHtml.includes(ctf.title));
 
 const totalPages = Math.max(1, Math.ceil(model.ctfs.length / 5));

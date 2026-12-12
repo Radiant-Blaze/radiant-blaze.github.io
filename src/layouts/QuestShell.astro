@@ -2,7 +2,11 @@
 import { ASSET_VERSION } from "../lib/assets";
 import ThemeBootstrap from "../components/ThemeBootstrap.astro";
 import { DEFAULT_OG_IMAGE } from "../lib/og";
-import { JSON_FEED_URL, RSS_FEED_URL, serializeJsonLd } from "../lib/seo";
+import {
+  ALL_FEED_ALTERNATES,
+  serializeJsonLd,
+  type FeedAlternate,
+} from "../lib/seo";
 import "../styles/style.css";
 
 interface Props {
@@ -31,6 +35,7 @@ interface Props {
   preloadFonts?: string[];
   /** Structured data for the page head; serialized and escaped by the layout. */
   jsonLd?: Record<string, unknown> | null;
+  feedAlternates?: FeedAlternate[];
 }
 
 const {
@@ -56,6 +61,7 @@ const {
   mermaid = false,
   preloadFonts = [],
   jsonLd = null,
+  feedAlternates = [],
 } = Astro.props;
 ---
 <!doctype html>
@@ -84,8 +90,9 @@ const {
     <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
-    <link rel="alternate" type="application/rss+xml" title="Radiant Blaze — RSS feed" href={RSS_FEED_URL} />
-    <link rel="alternate" type="application/feed+json" title="Radiant Blaze — JSON feed" href={JSON_FEED_URL} />
+    {[...ALL_FEED_ALTERNATES, ...feedAlternates].map((feed) =>
+      <link rel="alternate" type={feed.type} title={feed.title} href={feed.href} />
+    )}
     {jsonLd && <script type="application/ld+json" is:inline set:html={serializeJsonLd(jsonLd)} />}
     <link rel="preload" href="/assets/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin />
     {preloadFonts.map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}

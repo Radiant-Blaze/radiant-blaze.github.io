@@ -1,120 +1,176 @@
-import { getOrderedArticles, postRoute, writeupRoute } from "./article-data";
-import { getPostPresentation, getWriteupPresentation } from "./article-metadata";
+import { getOrderedArticles } from "./article-data";
+import {
+  filterArticles,
+  projectPost,
+  projectWriteup,
+  sortArticles,
+  type ArticleFilter,
+  type ArticleProjection,
+} from "./article-projection";
 import { renderContentView } from "./content-view";
 import {
-  AUTHOR_NAME,
+  BLOG_JSON_FEED_URL,
+  BLOG_RSS_FEED_URL,
+  CTF_JSON_FEED_URL,
+  CTF_RSS_FEED_URL,
+  JSON_FEED_URL,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
+  RSS_FEED_URL,
 } from "./seo";
+import {
+  cdata,
+  effectivePublicationDate,
+  escapeXml,
+  explicitFeedImage,
+  absolutizeFeedHtml,
+  feedAuthor,
+  feedTags,
+  htmlToText,
+  rssDate,
+  sanitizeXmlText,
+} from "./feed-utils";
 
-export { JSON_FEED_URL, RSS_FEED_URL } from "./seo";
-
-export type FeedItem = {
-  title: string;
-  url: string;
-  description: string;
-  /** Rendered article body with root-relative links rewritten to absolute URLs. */
-  contentHtml: string;
-  date: Date;
-  category: string;
-  tags: string[];
-  author: string;
+export {
+  BLOG_JSON_FEED_URL,
+  BLOG_RSS_FEED_URL,
+  CTF_JSON_FEED_URL,
+  CTF_RSS_FEED_URL,
+  JSON_FEED_URL,
+  RSS_FEED_URL,
+};
+export {
+  cdata,
+  effectivePublicationDate,
+  escapeXml,
+  explicitFeedImage,
+  feedAuthor,
+  feedTags,
+  htmlToText,
+  rssDate,
+  sanitizeXmlText,
 };
 
-export const FEED_TITLE = `${SITE_NAME} — CTF Writeups & Linux Field Notes`;
+export type FeedCategory = ArticleFilter;
 
-/**
- * Every published post and writeup, newest first. Both static feeds and their
- * discovery links derive from this one ordering so they cannot drift apart.
- */
-export async function getFeedItems(): Promise<FeedItem[]> {
-  const { posts, writeups } = await getOrderedArticles();
+export type FeedItem = Omit<ArticleProjection, "body"> & {
+  contentHtml: string;
+  contentText: string;
+};
+
+type FeedDefinition = {
+  title: string;
+  description: string;
+  rssUrl: string;
+  jsonUrl: string;
+};
+
+const FEED_DEFINITIONS: Record<FeedCategory, FeedDefinition> = {
+  all: {
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    rssUrl: RSS_FEED_URL,
+    jsonUrl: JSON_FEED_URL,
+  },
+  blog: {
+    title: `${SITE_NAME} Blog`,
+    description: "Recent blog posts from Radiant Blaze.",
+    rssUrl: BLOG_RSS_FEED_URL,
+    jsonUrl: BLOG_JSON_FEED_URL,
+  },
+  ctf: {
+    title: `${SITE_NAME} CTF Writeups`,
+    description: "Recent CTF writeups from Radiant Blaze.",
+    rssUrl: CTF_RSS_FEED_URL,
+    jsonUrl: CTF_JSON_FEED_URL,
+  },
+};
+
+export const FEED_TITLE = FEED_DEFINITIONS.all.title;
+
+export function getFeedDefinition(category: FeedCategory): FeedDefinition {
+  return FEED_DEFINITIONS[category];
+}
+
+export function feedRouteCategory(category: string | undefined): "blog" | "ctf" | null {
+  return category === "blog" || category === "ctf" ? category : null;
+}
+
+export function feedRouteDefinitions() {
+  return (["blog", "ctf"] as const).map((category) => ({
+    category,
+    ...getFeedDefinition(category),
+  }));
+}
+
+export async function getPublishedArticles(
+  category: FeedCategory = "all",
+): Promise<ArticleProjection[]> {
+  return projectOrderedArticles(await getOrderedArticles(), category);
+}
+
+export function projectOrderedArticles(
+  ordered: Awaited<ReturnType<typeof getOrderedArticles>>,
+  category: FeedCategory = "all",
+): ArticleProjection[] {
+  const { posts, writeups } = projectOrderedArticleGroups(ordered);
+  return sortArticles(filterArticles([...posts, ...writeups], category));
+}
+
+export function projectOrderedArticleGroups(
+  { posts, writeups }: Awaited<ReturnType<typeof getOrderedArticles>>,
+) {
+  const projectedPosts = posts.map(({ entry }) =>
+      projectPost({
+        id: entry.id,
+        data: entry.data,
+        body: entry.body,
+        authorFallback: SITE_NAME,
+      }),
+    );
+  const projectedWriteups = writeups.map(({ ctfId, challengeFile, entry, event }) =>
+      projectWriteup({
+        ctfId,
+        challengeFile,
+        data: entry.data,
+        event: event.data,
+        body: entry.body,
+        authorFallback: SITE_NAME,
+      }),
+    );
+  return { posts: projectedPosts, writeups: projectedWriteups };
+}
+
+export async function getFeedItems(category: FeedCategory = "all"): Promise<FeedItem[]> {
+  const articles = await getPublishedArticles(category);
   const items: FeedItem[] = [];
 
-  for (const { entry } of posts) {
-    const presentation = getPostPresentation(entry.data);
+  for (const { body, ...article } of articles) {
+    const { html } = await renderContentView(body);
+    const contentHtml = absolutizeHtml(html, article.url);
     items.push({
-      title: presentation.title,
-      url: `${SITE_URL}${postRoute(entry.id)}`,
-      description: presentation.description,
-      contentHtml: await renderFeedHtml(entry.body),
-      date: entry.data.date,
-      category: presentation.category,
-      tags: presentation.tags,
-      author: presentation.author,
+      ...article,
+      contentHtml,
+      contentText: htmlToText(contentHtml),
     });
   }
 
-  for (const { ctfId, challengeFile, entry, event } of writeups) {
-    const presentation = getWriteupPresentation(
-      entry.data,
-      challengeFile,
-      event.data.title,
-    );
-    items.push({
-      title: `${presentation.title} · ${event.data.title}`,
-      url: `${SITE_URL}${writeupRoute(ctfId, challengeFile)}`,
-      description: presentation.description,
-      contentHtml: await renderFeedHtml(entry.body),
-      date: event.data.date,
-      category: presentation.category,
-      tags: presentation.tags,
-      author: presentation.author,
-    });
-  }
-
-  return items.sort((left, right) => right.date.getTime() - left.date.getTime());
+  return items;
 }
 
-async function renderFeedHtml(body: string | undefined) {
-  const { html } = await renderContentView(body ?? "");
-  return absolutizeHtml(html);
+export function absolutizeHtml(html: string, articleUrl = `${SITE_URL}/`) {
+  return absolutizeFeedHtml(html, articleUrl);
 }
 
-/**
- * Feed readers resolve links against the feed URL, so root-relative article
- * links and images have to carry the site origin before they leave the site.
- */
-export function absolutizeHtml(html: string) {
-  return html.replace(/(\b(?:href|src)\s*=\s*["'])\/(?!\/)/gi, `$1${SITE_URL}/`);
-}
-
-/** CDATA has no escaping, so a literal `]]>` must be split across sections. */
-export function cdata(value: string) {
-  return `<![CDATA[${value.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
-}
-
-export function feedMetadata() {
+export function feedMetadata(category: FeedCategory = "all") {
+  const definition = getFeedDefinition(category);
   return {
-    title: FEED_TITLE,
-    description: SITE_DESCRIPTION,
-    author: AUTHOR_NAME,
+    title: definition.title,
+    description: definition.description,
+    author: SITE_NAME,
     homePageUrl: `${SITE_URL}/`,
+    rssUrl: definition.rssUrl,
+    jsonUrl: definition.jsonUrl,
   };
-}
-
-/** Category plus tags, de-duplicated case-insensitively (e.g. "PWN"/"pwn"). */
-export function feedTags(category: string, tags: string[]) {
-  const seen = new Set<string>();
-  return [category, ...tags].filter((value) => {
-    const normalized = value.trim().toLowerCase();
-    if (!normalized || seen.has(normalized)) return false;
-    seen.add(normalized);
-    return true;
-  });
-}
-
-/** RFC 822/RFC 1123 date for RSS; content dates are calendar days in UTC. */
-export function rssDate(date: Date) {
-  return date.toUTCString();
-}
-
-export function escapeXml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
 }

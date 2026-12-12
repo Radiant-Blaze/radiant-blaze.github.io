@@ -7,7 +7,6 @@
 
   const SETTINGS_KEY = "radiant-blaze-music-settings";
   const SESSION_KEY = "radiant-blaze-music-session";
-  const STARTED_KEY = "radiant-blaze-music-user-started";
   const collections = [
     { id: "Portfolio and Main Page", label: "Portfolio + Main" },
     { id: "Blogs and CTFs", label: "Blogs + CTFs" },
@@ -32,7 +31,6 @@
   };
   const state = {
     preferences: readSettings(),
-    userStarted: readStarted(),
     tracks: [],
     collection: "",
     queue: [],
@@ -111,28 +109,6 @@
     }
   }
 
-  // Automatic playback on the reading routes waits for the visitor to start
-  // music at least once. Without the opt-in a first-time reader of a writeup
-  // downloaded a ~1.5 MB track and had playback attempted at them.
-  function readStarted() {
-    try {
-      return localStorage.getItem(STARTED_KEY) === "true";
-    } catch (error) {
-      console.warn("[radiant-blaze:music] Playback history could not be read.", error);
-      return false;
-    }
-  }
-
-  function markStarted() {
-    if (state.userStarted) return;
-    state.userStarted = true;
-    try {
-      localStorage.setItem(STARTED_KEY, "true");
-    } catch (error) {
-      console.warn("[radiant-blaze:music] Playback history could not be saved.", error);
-    }
-  }
-
   function readSession() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
@@ -176,17 +152,6 @@
     return collections[0].id;
   }
 
-  function isCtfReadingRoute(pathname = location.pathname) {
-    let normalizedPath = pathname;
-    try {
-      normalizedPath = decodeURIComponent(pathname);
-    } catch (error) {
-      console.warn("[radiant-blaze:music] CTF route pathname could not be decoded.", error);
-    }
-    normalizedPath = normalizedPath.replace(/\\/g, "/");
-    return /\/generated\/writeups\/[^/]+\/[^/]+(?:\.html)?$/i.test(normalizedPath);
-  }
-
   function initialize() {
     document.body.append(audio);
     mountInterface();
@@ -228,15 +193,12 @@
             buildQueue(track.id);
             state.queueIndex = state.queue.indexOf(track.id);
             selectTrackMetadata(track);
-            if (state.preferences.enabled && state.userStarted && isCtfReadingRoute()) {
-              void loadTrack(track, { position: 0, autoplay: true });
-            }
             return;
           }
         }
         const selectedTrack = state.tracks.find((track) => track.collection === state.collection && !state.failed.has(track.id));
         if (selectedTrack) console.info("[radiant-blaze:music] Track selected.", selectedTrack.title);
-        activateCollection(state.collection, { autoplay: state.preferences.enabled && state.userStarted && isCtfReadingRoute() });
+        activateCollection(state.collection, { autoplay: false });
       });
     return state.manifestPromise;
   }
@@ -296,6 +258,9 @@
           <span class="rb-music-visualizer" data-visualizer aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="rb-music-pill-copy"><strong data-track-title>Music loading</strong><small data-track-artist>Radiant Blaze radio</small></span>
           <span class="rb-music-status" data-play-status>READY</span>
+        </button>
+        <button class="pixel-button rb-music-icon-button rb-music-dock-play" type="button" data-music-action="toggle" aria-label="Play music" title="Play music">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path data-playback-icon d="M8 5v14l11-7z" fill="currentColor" stroke="none" /></svg>
         </button>
       </div>
       <section class="rb-music-player" id="rb-music-player" role="dialog" aria-label="Radiant Blaze music player" hidden>
@@ -434,15 +399,13 @@
       if (!(target instanceof Element)) return;
       const collectionButton = target.closest("[data-collection]");
       if (collectionButton) {
-        markStarted();
-        selectCollection(collectionButton.dataset.collection);
+        selectCollection(collectionButton.dataset.collection, { autoplay: false });
         return;
       }
       const trackButton = target.closest("[data-track-id]");
       if (trackButton) {
         const track = state.tracks.find((item) => item.id === trackButton.dataset.trackId);
         if (track) {
-          markStarted();
           state.preferences.enabled = true;
           saveSettings();
           if (track.collection !== state.collection) state.collection = track.collection;
@@ -462,14 +425,13 @@
           if (state.playing) {
             pausePlayback();
           } else {
-            markStarted();
             state.preferences.enabled = true;
             saveSettings();
             void startPlayback();
           }
           break;
-        case "previous": markStarted(); previousTrack(); break;
-        case "next": markStarted(); void nextTrack(); break;
+        case "previous": previousTrack(); break;
+        case "next": void nextTrack(); break;
         case "mute": toggleMute(); break;
         case "shuffle":
           state.preferences.shuffle = !state.preferences.shuffle;
@@ -509,18 +471,15 @@
           saveSettings();
           pausePlayback();
         } else {
-          markStarted();
           state.preferences.enabled = true;
           saveSettings();
           void startPlayback();
         }
       } else if (event.code === "ArrowRight") {
         event.preventDefault();
-        markStarted();
         void nextTrack();
       } else if (event.code === "ArrowLeft") {
         event.preventDefault();
-        markStarted();
         previousTrack();
       } else if (event.key.toLowerCase() === "m") {
         toggleMute();
@@ -816,7 +775,6 @@
   function setupMediaSession() {
     if (!("mediaSession" in navigator)) return;
     navigator.mediaSession.setActionHandler("play", () => {
-      markStarted();
       void startPlayback();
     });
     navigator.mediaSession.setActionHandler("pause", () => pausePlayback());
@@ -841,31 +799,14 @@
     const routePath = location.pathname;
     if (lastSyncedRoute === routePath) return;
     lastSyncedRoute = routePath;
-    const ctfReading = isCtfReadingRoute(routePath);
     // Once playback is active, navigation must not replace the track or interrupt
     // its position. The route can update again when playback is paused.
-    if (state.playing || !audio.paused) {
-      if (!ctfReading) {
-        state.autoplayRequested = false;
-        state.autoplayBlocked = false;
-      }
-      return;
-    }
+    if (state.playing || !audio.paused) return;
     if (nextCollection !== state.collection) {
-      selectCollection(nextCollection, { autoplay: state.preferences.enabled && state.userStarted && ctfReading });
-    } else if (state.current) {
-      if (ctfReading) {
-        if (state.preferences.enabled && state.userStarted && audio.paused) {
-          state.autoplayRequested = true;
-          state.autoplayBlocked = false;
-          state.autoplayRetryCount = 0;
-        }
-        retryAutomaticPlayback();
-      } else {
-        state.autoplayRequested = false;
-        state.autoplayBlocked = false;
-      }
+      selectCollection(nextCollection, { autoplay: false });
     }
+    state.autoplayRequested = false;
+    state.autoplayBlocked = false;
   }
 
   function shuffled(items) {
@@ -902,7 +843,7 @@
     if (state.playing) scheduleNextTrackPreload();
   }
 
-  function activateCollection(id, { autoplay = state.preferences.enabled } = {}) {
+  function activateCollection(id, { autoplay = false } = {}) {
     state.collection = collections.some((collection) => collection.id === id) ? id : collections[0].id;
     state.failed.clear();
     buildQueue(state.current?.id);
@@ -922,7 +863,7 @@
     }
   }
 
-  function selectCollection(id, { autoplay = state.preferences.enabled } = {}) {
+  function selectCollection(id, { autoplay = false } = {}) {
     if (id === state.collection || !collections.some((collection) => collection.id === id)) return;
     state.collection = id;
     activateCollection(id, { autoplay });
@@ -943,7 +884,7 @@
     render();
   }
 
-  async function loadTrack(track, { position = 0, autoplay = state.preferences.enabled, record = true } = {}) {
+  async function loadTrack(track, { position = 0, autoplay = false, record = true } = {}) {
     if (!track || state.failed.has(track.id)) return;
     const loadId = ++state.loadId;
     state.current = track;
@@ -1404,14 +1345,17 @@
     root.querySelector("[data-play-status]").textContent = state.loading
       ? "LOAD"
       : state.playing ? "PLAY" : current ? "PAUSED" : "EMPTY";
-    root.querySelector("[data-playback-icon]").setAttribute(
-      "d",
-      state.playing ? "M7 5h4v14H7zM15 5h4v14h-4z" : "M8 5v14l11-7z"
-    );
-    const playbackButton = root.querySelector('[data-music-action="toggle"]');
-    playbackButton.setAttribute("aria-label", state.playing ? "Pause music" : "Play music");
-    playbackButton.title = state.playing ? "Pause music" : "Play music";
-    playbackButton.classList.toggle("is-playing", state.playing);
+    root.querySelectorAll("[data-playback-icon]").forEach((icon) => {
+      icon.setAttribute(
+        "d",
+        state.playing ? "M7 5h4v14H7zM15 5h4v14h-4z" : "M8 5v14l11-7z"
+      );
+    });
+    root.querySelectorAll('[data-music-action="toggle"]').forEach((playbackButton) => {
+      playbackButton.setAttribute("aria-label", state.playing ? "Pause music" : "Play music");
+      playbackButton.title = state.playing ? "Pause music" : "Play music";
+      playbackButton.classList.toggle("is-playing", state.playing);
+    });
     root.querySelector('[data-music-action="shuffle"]').setAttribute("aria-pressed", String(state.preferences.shuffle));
     root.querySelector('[data-music-action="shuffle"]').setAttribute("aria-label", `Shuffle ${state.preferences.shuffle ? "on" : "off"}`);
     root.querySelector('[data-music-action="shuffle"]').title = `Shuffle ${state.preferences.shuffle ? "on" : "off"}`;
@@ -1463,7 +1407,6 @@
     selectTrack: (id) => {
       const track = state.tracks.find((item) => item.id === id);
       if (track) {
-        markStarted();
         state.preferences.enabled = true;
         saveSettings();
         if (!state.queue.includes(track.id)) state.queue.splice(state.queueIndex + 1, 0, track.id);

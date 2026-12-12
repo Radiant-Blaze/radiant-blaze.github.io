@@ -16,6 +16,7 @@ import {
   jsonLdGraph,
   personEntity,
   SITE_DESCRIPTION,
+  SITE_NAME,
   webPageEntity,
   websiteEntity,
 } from "../../../lib/seo";
@@ -42,7 +43,7 @@ export async function getStaticPaths() {
 
 const { entry, newer, older, topicRoutes } = Astro.props;
 const post = entry.data;
-const { title, description, category, tags, author, estimatedPlayTime } = getPostPresentation(post);
+const { title, description, category, tags, author, estimatedPlayTime } = getPostPresentation(post, SITE_NAME);
 const route = postRoute(entry.id);
 const url = `https://radiant-blaze.github.io${route}`;
 const jsonLd = jsonLdGraph(

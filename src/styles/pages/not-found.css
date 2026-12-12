@@ -183,12 +183,12 @@
 .rb-404-group-all { color: var(--accent-cyan-text); font-size: 7px; text-decoration: none; border-bottom: 2px solid transparent; }
 .rb-404-group-all:hover, .rb-404-group-all:focus-visible { border-bottom-color: currentColor; color: var(--accent-pink-text); outline: none; }
 .rb-404-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.rb-404-pill { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 9px 11px; border: 3px solid var(--text); background: var(--shadow); color: var(--text); font-size: 9px; text-decoration: none; overflow-wrap: anywhere; transition: transform .12s, border-color .15s, color .15s; }
+.rb-404-pill { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 9px 11px; border: 3px solid var(--text); background: var(--shadow); color: var(--text); font-size: 9px; text-decoration: none; overflow-wrap: anywhere; transition: transform var(--motion-interaction) var(--motion-pixel-ease), box-shadow var(--motion-interaction) var(--motion-pixel-ease), border-color var(--motion-interaction) var(--motion-pixel-ease), color var(--motion-interaction) var(--motion-pixel-ease); }
 .rb-404-pill small { color: var(--accent-orange-text); font-size: 7px; }
 .rb-404-pill:hover, .rb-404-pill:focus-visible { border-color: var(--accent-cyan); color: var(--accent-cyan-text); transform: translate(2px, 2px); outline: none; }
 .rb-404-pill:focus-visible { box-shadow: 0 0 0 3px var(--accent-pink); }
 .rb-404-writeups { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.rb-404-writeup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 11px 12px; border: 3px solid var(--text); background: var(--shadow); color: var(--text); text-decoration: none; transition: transform .12s, border-color .15s; }
+.rb-404-writeup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 11px 12px; border: 3px solid var(--text); background: var(--shadow); color: var(--text); text-decoration: none; transition: transform var(--motion-interaction) var(--motion-pixel-ease), box-shadow var(--motion-interaction) var(--motion-pixel-ease), border-color var(--motion-interaction) var(--motion-pixel-ease); }
 .rb-404-writeup-event { color: var(--accent-orange-text); font-size: 7px; letter-spacing: .04em; overflow-wrap: anywhere; }
 .rb-404-writeup-title { font-size: 9px; line-height: 1.7; overflow-wrap: anywhere; }
 .rb-404-writeup-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--accent-cyan-text); font-size: 11px; }

@@ -483,6 +483,25 @@
     max-height: 72vh;
   }
 }
+body:not(.content-document) #rb-music-root .rb-music-dock-play {
+  display: none;
+}
+body.content-document #rb-music-root .rb-music-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  justify-content: stretch;
+  gap: 8px;
+}
+body.content-document #rb-music-root .rb-music-dock-play {
+  display: inline-grid;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 3px;
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan-text);
+}
 @media (prefers-reduced-motion: reduce) {
   #rb-music-root .rb-music-player,
   #rb-music-root .rb-music-player.is-closing,

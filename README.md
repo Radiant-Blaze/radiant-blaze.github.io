@@ -63,7 +63,9 @@ The content is owned in Markdown and JSON, while Astro turns the repository into
 - **CTF year and category filtering** - the writeup archive includes sorting, category filters, year search, and pagination.
 - **Player-facing stats** - blog, CTF, category, word-count, XP, and streak information is derived from published content.
 - **Theme control** - the interface includes a persistent light/dark theme switch.
-- **Feeds** - every published post and writeup is available as full-content RSS 2.0 at `/rss.xml` and JSON Feed at `/feed.json`, with discovery links in page heads and the footer.
+- **Feeds** - full-content RSS and JSON Feeds are available for all content, blog posts, and CTF writeups, with category-aware discovery links.
+- **Latest activity** - the homepage lists the four newest published posts and writeups from the shared content projection.
+- **Local digests** - generate weekly or monthly Markdown digests without sending email or contacting an external service.
 - **Keyboard access** - a skip link bypasses repeated navigation, and `/` focuses the nearest search field (or opens archive search elsewhere).
 - **Accessible routing** - client-side page swaps move focus into the new `<main>`, announce the page title, and keep page classes/search state in sync.
 - **Recovery 404** - the not-found page offers archive search, popular topic hubs, and the latest writeups instead of only a home link.
@@ -246,6 +248,31 @@ description: Recover the flag from the challenge samples.
 ```
 
 Run `npm run content:sync` after changing challenge files or event contents, and `npm run content:check` to verify that generated indexes are synchronized.
+
+## Feeds and content digests
+
+| Feed | RSS | JSON Feed |
+|---|---|---|
+| All blog posts and CTF writeups | [`/rss.xml`](https://radiant-blaze.github.io/rss.xml) | [`/feed.json`](https://radiant-blaze.github.io/feed.json) |
+| Blog posts only | [`/feeds/blog.xml`](https://radiant-blaze.github.io/feeds/blog.xml) | [`/feeds/blog.json`](https://radiant-blaze.github.io/feeds/blog.json) |
+| CTF writeups only | [`/feeds/ctf.xml`](https://radiant-blaze.github.io/feeds/ctf.xml) | [`/feeds/ctf.json`](https://radiant-blaze.github.io/feeds/ctf.json) |
+
+Subscribe from [Recent Updates](https://radiant-blaze.github.io/pages/feed.html) by copying a feed URL into a reader's add-feed field, or open a feed link directly. Site pages advertise the all-content RSS and JSON feeds in their document head; the Blog and CTF archives additionally advertise their respective category feeds. RSS readers can use these alternate links for automatic discovery.
+
+Feed HTML parsing is bounded to 5,000,000 characters, 100,000 body nodes, and 512 nested elements. These generous limits accommodate ordinary articles while bounding traversal and serialization; exceeding a limit raises a clear `FeedHtmlLimitError` instead of risking uncontrolled recursion or unbounded processing.
+
+Generate a digest locally from the same indexed posts and writeups:
+
+```sh
+npm run digest -- --period weekly
+npm run digest -- --period monthly
+npm run digest -- --period weekly --reference-date 2026-07-20
+npm run digest -- --period monthly --output digests/monthly.md
+```
+
+Weekly digests cover the previous complete Monday–Sunday week; monthly digests cover the previous complete calendar month. Boundaries use UTC. `--reference-date YYYY-MM-DD` makes a run deterministic for testing. Output goes to the terminal unless `--output` is supplied. File output is restricted to `.md` files directly inside `digests/`; existing files are protected unless `--force` is explicit. Symlinked digest directories and destinations are rejected. Paths are canonicalized and revalidated, but a same-user process that swaps the directory between filesystem calls could still race those checks. The generator only writes Markdown locally and never sends or publishes it.
+
+After building the site, run `npm run check:feeds` to validate all six generated feeds, their item parity and routes, homepage activity, and feed discovery. `npm run test:feed-projection` and `npm run test:digest` cover filtering, feed serialization, digest periods, and output safety.
 
 ### Portfolio
 

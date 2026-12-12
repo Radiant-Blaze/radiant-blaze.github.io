@@ -85,7 +85,7 @@
 }
 .quest-article h2 {
   color: var(--accent-orange-text);
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.7;
   margin: 43px 0 17px;
 }
@@ -97,13 +97,13 @@
 }
 .quest-article h3 {
   color: var(--accent-cyan-text);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.7;
   margin: 34px 0 14px;
 }
 .quest-article h4 {
   color: var(--text);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
   margin: 28px 0 12px;
 }
@@ -352,7 +352,10 @@ body.listing-document #rb-music-root .rb-music-pill {
   box-shadow: 4px 4px 0 var(--shadow);
   color: var(--text);
   text-decoration: none;
-  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  transition:
+    transform var(--motion-interaction) var(--motion-pixel-ease),
+    box-shadow var(--motion-interaction) var(--motion-pixel-ease),
+    border-color var(--motion-interaction) var(--motion-pixel-ease);
 }
 .post-pager__link--older {
   align-items: flex-end;
