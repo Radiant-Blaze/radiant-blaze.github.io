@@ -228,6 +228,24 @@ const testThemeSwitch = async (session) => {
 
 const testSpaStability = async (session) => {
   await session.goto(`${PREVIEW}/`);
+  await session.spaNavigate("/pages/feed.html");
+  await session.waitFor(
+    'location.pathname.endsWith("/pages/feed.html") && getComputedStyle(document.querySelector(".feed-subscribe")).backgroundImage.includes("linear-gradient")',
+    "feed sidebar styles after SPA navigation",
+  );
+  const feedStyles = await session.evaluate(`({
+    stylesheet: [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => new URL(link.href).pathname.includes("/_astro/feed.")),
+    background: getComputedStyle(document.querySelector(".feed-subscribe")).backgroundImage,
+  })`);
+  assert.equal(feedStyles.stylesheet, true, "SPA navigation loads the feed page stylesheet");
+  assert.match(feedStyles.background, /linear-gradient/, "feed sidebar receives its page-specific background");
+  await session.spaNavigate("/");
+  await session.waitFor(
+    'location.pathname === "/" && ![...document.querySelectorAll(\'link[rel="stylesheet"]\')].some((link) => new URL(link.href).pathname.includes("/_astro/feed."))',
+    "stale feed stylesheet removal",
+  );
+
+  await session.goto(`${PREVIEW}/`);
   await session.evaluate(`localStorage.setItem("radiant-blaze-music-user-started", "true"); true`);
   await session.goto(`${PREVIEW}/`);
   const routes = [

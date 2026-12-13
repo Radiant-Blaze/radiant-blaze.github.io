@@ -19,7 +19,7 @@ The read model is generated at build time from the same Markdown and JSON indexe
 
 Categories and tags overlap. A challenge may have `category: Pwn` and `tags: [pwn, heap]`. Rendering two separate hubs for `Pwn` and `pwn` would split the archive and create duplicate URLs.
 
-The topic collector merges labels case-insensitively, slugifies them deterministically, and reserves the index route. Each hub owns a count, its posts, its writeups, and the newest date used for the sitemap.
+The topic collector merges labels case-insensitively, slugifies them deterministically, and reserves the index route. Each hub owns a count, its posts, its writeups, and the newest date shown on the hub.
 
 A generated hub is only useful if it has something to say. Hubs with a single entry are marked `noindex, follow` and left out of the sitemap, while still remaining reachable for readers. Hubs with more than one entry get an intro and links to related topics, so the index does not become a wall of near-empty pages.
 

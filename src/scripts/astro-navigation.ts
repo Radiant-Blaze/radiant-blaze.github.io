@@ -223,6 +223,59 @@ const syncHeadMetadata = (nextDocument: Document): void => {
   }
 };
 
+const syncHeadStylesheets = async (nextDocument: Document, pageUrl: string): Promise<void> => {
+  const head = document.head;
+  const nextStylesheets = [
+    ...nextDocument.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href]'),
+  ];
+  const currentStylesheets = [
+    ...head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href]'),
+  ];
+  const stylesheetKey = (link: HTMLLinkElement, baseUrl: string): string =>
+    `${new URL(link.getAttribute("href") ?? "", baseUrl).href}:${link.media}`;
+  const available = new Map<string, HTMLLinkElement[]>();
+  for (const link of currentStylesheets) {
+    const key = stylesheetKey(link, location.href);
+    if (!available.has(key)) available.set(key, []);
+    available.get(key)?.push(link);
+  }
+
+  const activeStylesheets: HTMLLinkElement[] = [];
+  const pendingLoads: Promise<void>[] = [];
+  for (const source of nextStylesheets) {
+    const key = stylesheetKey(source, pageUrl);
+    const target = available.get(key)?.shift() ?? document.createElement("link");
+    for (const attribute of [...target.attributes]) {
+      if (!source.hasAttribute(attribute.name)) target.removeAttribute(attribute.name);
+    }
+    for (const attribute of [...source.attributes]) {
+      target.setAttribute(attribute.name, attribute.value);
+    }
+    target.href = new URL(source.getAttribute("href") ?? "", pageUrl).href;
+
+    if (!target.isConnected) {
+      let resolveLoad!: () => void;
+      let rejectLoad!: () => void;
+      const loaded = new Promise<void>((resolve, reject) => {
+        resolveLoad = resolve;
+        rejectLoad = () => reject(new Error(`Could not load stylesheet ${target.href}`));
+      });
+      target.addEventListener("load", resolveLoad, { once: true });
+      target.addEventListener("error", rejectLoad, { once: true });
+      head.append(target);
+      if (target.sheet) resolveLoad();
+      pendingLoads.push(loaded);
+    }
+    activeStylesheets.push(target);
+  }
+
+  await Promise.all(pendingLoads);
+  head.append(...activeStylesheets);
+  for (const stylesheet of currentStylesheets) {
+    if (!activeStylesheets.includes(stylesheet)) stylesheet.remove();
+  }
+};
+
 // History state is written by this router and by the browser, so only trust a
 // numeric scrollY instead of assuming the arbitrary state shape.
 const scrollYFromState = (state: unknown): number => {
@@ -280,6 +333,8 @@ const navigate = async (
       const mathJaxWindow = window as Window & { MathJax?: MathJaxGlobal };
       mathJaxWindow.MathJax?.typesetClear?.([currentArticle]);
     }
+
+    await syncHeadStylesheets(nextDocument, url.href);
 
     if (push) {
       history.replaceState({ scrollY: window.scrollY }, "", location.href);
