@@ -205,7 +205,10 @@ const forceDiagrams = async (session) => {
   await session.waitFor(run("return diagramBlocks().length > 0"), "diagram source blocks");
   await session.evaluate(run("window.RadiantBlazeDiagrams.render(document); return true;"));
   await session.waitFor(
-    run("return diagramSvgs().length > 0 || document.querySelector('.diagram-error') !== null"),
+    run(`
+      return diagramSvgs().length === diagramBlocks().length &&
+        [...diagramBlocks()].every((block) => block.closest("pre")?.dataset.diagram === "rendered");
+    `),
     "diagram render settled",
     WAIT * 2,
   );
@@ -674,6 +677,7 @@ const testThemeSwitch = async (session) => {
 
 const testMobileLayout = async (session) => {
   const results = [];
+  let diagramLoaded = false;
   for (const [width, height, mobile] of [
     [390, 844, true],
     [768, 1024, false],
@@ -683,8 +687,14 @@ const testMobileLayout = async (session) => {
     await session.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
     // Responsive layout only needs a representative diagram; the large hoe-ap
     // attack chain is covered by the dedicated flag/layout checks and is slower
-    // to lay out at 390px on CI.
-    await gotoDiagram(session, `${PREVIEW}${writeupUrl(CTF, "helios-vault.md")}`);
+    // to lay out at 390px on CI. Render once, then resize the existing page so
+    // repeated page loads do not make the CI-only browser run unnecessarily slow.
+    if (!diagramLoaded) {
+      await gotoDiagram(session, `${PREVIEW}${writeupUrl(CTF, "helios-vault.md")}`);
+      diagramLoaded = true;
+    } else {
+      await session.evaluate("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+    }
     await session.waitFor(run('return diagramSvgs().length > 0'), `diagram at ${width}x${height}`);
     const state = await session.evaluate(
       run(`
