@@ -146,7 +146,7 @@ CI runs `content:check` and `content:validate` before the build, and runs the va
 | Events (`ctf.json`) | `title`, `date`, `challenges` | date `YYYY-MM-DD`; challenges array of Markdown filenames; url absolute http(s) |
 
 - **Flags:** quote numeric-looking and boolean-looking values (`flag: "123456"`). An empty/null flag is allowed when none was captured. Validation never prints flag values. Never rewrite an existing flag.
-- **Dates:** always `YYYY-MM-DD`. Dates are projected into the header and homepage tiles.
+- **Dates:** always `YYYY-MM-DD`. Dates are projected into the header and homepage tiles. The sitemap omits `<lastmod>` until content records actual modification dates; publication or event dates are not treated as modification dates.
 - **Tags:** lowercase kebab-case (`heap`, `json-schema`). Duplicate tags (case-insensitive) are flagged. Do not add a catch-all `ctf` tag unless the archive genuinely needs it; current categories already provide context.
 - **Categories:** use a consistent spelling (`Crypto`, `Pwn`, `Web`, `Programming`, `Forensics`, `Reverse`). The validator warns about case variants; it does not enforce a fixed taxonomy.
 - **CTF relationships:** an event directory contains `ctf.json`; every Markdown file in it must be listed in `challenges`, and every listed file must exist. The event must be listed in `content/ctfs/index.json`. The validator treats unlisted writeups and missing challenge files as errors because they become unreachable.

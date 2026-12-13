@@ -200,12 +200,17 @@ const run = (body) =>
 // exercise rendering immediately, so opt into the public forced-render hook.
 // render() schedules an async run, so wait for its effect (SVG or the error
 // fallback) instead of assuming the first call painted anything.
-const forceDiagrams = async (session) => {
+const forceDiagrams = async (session, allowError = false) => {
   await session.waitFor(run("return Boolean(window.RadiantBlazeDiagrams)"), "diagram viewer");
   await session.waitFor(run("return diagramBlocks().length > 0"), "diagram source blocks");
   await session.evaluate(run("window.RadiantBlazeDiagrams.render(document); return true;"));
   await session.waitFor(
-    run("return diagramSvgs().length > 0 || document.querySelector('.diagram-error') !== null"),
+    allowError
+      ? run("return diagramSvgs().length > 0 || document.querySelector('.diagram-error') !== null")
+      : run(`
+          return diagramSvgs().length === diagramBlocks().length &&
+            [...diagramBlocks()].every((block) => block.closest("pre")?.dataset.diagram === "rendered");
+        `),
     "diagram render settled",
     WAIT * 2,
   );
@@ -214,11 +219,11 @@ const forceDiagrams = async (session) => {
 // A cold Mermaid module load occasionally stalls on CI (observed as the
 // 1920x1080 layout step timing out). Retry once with a fresh document; this is
 // a page reload, not a weaker assertion.
-const gotoDiagram = async (session, route) => {
+const gotoDiagram = async (session, route, allowError = false) => {
   for (let attempt = 1; ; attempt += 1) {
     await session.goto(route);
     try {
-      await forceDiagrams(session);
+      await forceDiagrams(session, allowError);
       return;
     } catch (error) {
       if (attempt >= 3) throw error;
@@ -354,7 +359,7 @@ const testMissingModule = async (session) => {
   await session.send("Network.enable");
   await session.send("Network.setBlockedURLs", { urls: ["*mermaid*"] });
   try {
-    await gotoDiagram(session, `${PREVIEW}${writeupUrl(CTF, "hoe-ap.md")}`);
+    await gotoDiagram(session, `${PREVIEW}${writeupUrl(CTF, "hoe-ap.md")}`, true);
     await session.waitFor('document.querySelector(".diagram-error") !== null', "module-missing fallback");
     const blocked = await session.evaluate(
       run(`
@@ -674,6 +679,7 @@ const testThemeSwitch = async (session) => {
 
 const testMobileLayout = async (session) => {
   const results = [];
+  let diagramLoaded = false;
   for (const [width, height, mobile] of [
     [390, 844, true],
     [768, 1024, false],
@@ -683,8 +689,14 @@ const testMobileLayout = async (session) => {
     await session.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
     // Responsive layout only needs a representative diagram; the large hoe-ap
     // attack chain is covered by the dedicated flag/layout checks and is slower
-    // to lay out at 390px on CI.
-    await gotoDiagram(session, `${PREVIEW}${writeupUrl(CTF, "helios-vault.md")}`);
+    // to lay out at 390px on CI. Render once, then resize the existing page so
+    // repeated page loads do not make the CI-only browser run unnecessarily slow.
+    if (!diagramLoaded) {
+      await gotoDiagram(session, `${PREVIEW}${writeupUrl(CTF, "helios-vault.md")}`);
+      diagramLoaded = true;
+    } else {
+      await session.evaluate("new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+    }
     await session.waitFor(run('return diagramSvgs().length > 0'), `diagram at ${width}x${height}`);
     const state = await session.evaluate(
       run(`
