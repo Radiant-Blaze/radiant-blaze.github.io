@@ -47,8 +47,8 @@
   },
   "dependencies": {
     "astro": "^7.4.14",
-    "js-yaml": "^5.5.0",
-    "mermaid": "12.4.0",
+    "js-yaml": "^5.5.1",
+    "mermaid": "12.4.1",
     "parse5": "7.3.0"
   },
   "devDependencies": {
