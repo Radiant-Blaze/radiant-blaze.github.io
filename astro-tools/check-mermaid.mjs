@@ -803,7 +803,7 @@ const testSvgDownload = async (session, downloadDir) => {
     return { theme, bytes: Buffer.byteLength(text), width: parsed.width, height: parsed.height, viewBox: parsed.viewBox };
   };
 
-  const dark = await runDownload("dark", "#272044");
+  const dark = await runDownload("dark", "#30234d");
   await session.evaluate(run(`document.querySelector("[data-theme-toggle]").click(); return true;`));
   await session.waitFor(
     'document.documentElement.classList.contains("light-theme") && getComputedStyle(document.querySelector(".diagram__stage svg .node rect")).fill === "rgb(255, 253, 243)"',

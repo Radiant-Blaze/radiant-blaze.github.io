@@ -15,12 +15,12 @@ const jsonLd = jsonLdGraph(personEntity(), websiteEntity(SITE_DESCRIPTION));
 <html lang="en" class="dark-theme">
   <head>
     <meta charset="UTF-8" />
+    <meta name="theme-color" content="#1f1735" />
     <ThemeBootstrap />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={SITE_DESCRIPTION} />
     <title>{pageTitle}</title>
     <link rel="canonical" href="https://radiant-blaze.github.io/" />
-    <meta name="theme-color" content="#171329" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="application/ld+json" is:inline set:html={serializeJsonLd(jsonLd)} />
     <meta property="og:type" content="website" />

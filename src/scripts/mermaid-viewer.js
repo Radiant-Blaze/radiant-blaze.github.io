@@ -14,18 +14,19 @@ const VIEWER_KEY = "__radiantBlazeDiagramViewer";
 const BLOCK_SELECTOR = 'pre > code[data-language="mermaid"]';
 const MERMAID_FONT_FALLBACK = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
 const DIAGRAM_TOKENS = {
-  "--panel": { key: "panel", fallback: "#272044" },
+  "--panel": { key: "panel", fallback: "#30234d" },
   "--text": { key: "text", fallback: "#fff7de" },
   "--muted": { key: "muted", fallback: "#baaed6" },
   // Text-safe accents: identical in the dark theme and darkened in the light
   // theme so node borders and labels stay legible on the light panel.
-  "--accent-pink-text": { key: "pink", fallback: "#ff5e9d" },
-  "--accent-orange-text": { key: "orange", fallback: "#ffb347" },
-  "--accent-cyan-text": { key: "cyan", fallback: "#65e7e3" },
+  "--accent-pink": { key: "pink", fallback: "#ff5e9d" },
+  "--accent-orange": { key: "orange", fallback: "#ffb347" },
+  "--accent-cyan": { key: "cyan", fallback: "#65e7e3" },
 };
 const DIAGRAM_FALLBACK_KEYS = Object.fromEntries(
   Object.values(DIAGRAM_TOKENS).map(({ key, fallback }) => [fallback.toLowerCase(), key]),
 );
+DIAGRAM_FALLBACK_KEYS["#272044"] = "panel";
 const DIAGRAM_NEAR_VIEWPORT = "200px 0px";
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 3;

@@ -120,7 +120,7 @@ h1 span {
   min-height: 205px;
   padding: 14px;
   border: 3px solid var(--text);
-  background: color-mix(in srgb, var(--shadow) 94%, transparent);
+  background: color-mix(in srgb, var(--panel) 82%, var(--ink));
   color: var(--text);
   text-decoration: none;
   overflow-wrap: anywhere;

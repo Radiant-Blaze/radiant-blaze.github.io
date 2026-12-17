@@ -78,9 +78,9 @@
   height: 34px;
   flex: 0 0 34px;
   overflow: hidden;
-  border: 3px solid var(--dark-shadow);
+  border: 3px solid var(--theme-switch-border, var(--dark-shadow));
   border-radius: 0;
-  background-color: black;
+  background-color: var(--theme-switch-track, #000);
   box-shadow: 3px 3px 0 var(--accent-pink);
   cursor: pointer;
   image-rendering: pixelated;
@@ -108,14 +108,14 @@
 }
 .theme-switch-thumb .sun-icon {
   display: none;
-  fill: yellow;
+  fill: var(--theme-switch-thumb, #ffdf5d);
 }
 .theme-switch-thumb .moon-icon {
   display: block;
-  fill: white;
+  fill: var(--theme-switch-thumb, #fff);
 }
 .theme-checkbox:checked + .theme-switch {
-  background-color: #2196f3;
+  background-color: var(--theme-switch-track, #2196f3);
 }
 .theme-checkbox:checked + .theme-switch .sun-icon {
   display: block;
@@ -127,7 +127,7 @@
    the deferred controls module has not checked the box yet. Reflect that stored
    light theme immediately so the switch never flashes the dark state. */
 html.light-theme .theme-checkbox:not(:checked) + .theme-switch {
-  background-color: #2196f3;
+  background-color: var(--theme-switch-track);
 }
 html.light-theme .theme-checkbox:not(:checked) + .theme-switch .sun-icon {
   display: block;

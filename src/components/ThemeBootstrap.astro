@@ -12,5 +12,9 @@
     }
     root.classList.toggle("light-theme", theme === "light");
     root.classList.toggle("dark-theme", theme === "dark");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content",
+      theme === "light" ? "#fff7de" : "#1f1735",
+    );
   })();
 </script>

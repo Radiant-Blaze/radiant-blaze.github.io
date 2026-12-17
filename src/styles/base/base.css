@@ -10,12 +10,12 @@
   --motion-highlight: 180ms;
   --motion-pixel-ease: steps(3, end);
 
-  --dark-ink: #171329;
-  --dark-panel: #272044;
-  --dark-shadow: #0b0815;
+  --dark-ink: #1f1735;
+  --dark-panel: #30234d;
+  --dark-shadow: #0e0a1c;
   --dark-text: #fff7de;
   --dark-muted: #baaed6;
-  --dark-grid: rgba(255, 255, 255, 0.08);
+  --dark-grid: rgba(210, 186, 255, 0.11);
 
   --light-ink: #fff7de;
   --light-panel: #fffdf3;
@@ -23,6 +23,7 @@
   --light-text: #25203e;
   --light-muted: #6d6485;
   --light-grid: rgba(48, 37, 75, 0.08);
+  --light-border: #73698e;
 
   --accent-pink: #ff5e9d;
   --accent-orange: #ffb347;
@@ -30,9 +31,9 @@
 
   /* Text-safe variants. The neon accents above stay for fills, borders and
      shadows; body-size copy uses these so both themes clear WCAG AA. */
-  --accent-pink-text: var(--accent-pink);
-  --accent-orange-text: var(--accent-orange);
-  --accent-cyan-text: var(--accent-cyan);
+  --accent-pink-text: #ff80b5;
+  --accent-orange-text: #ffc369;
+  --accent-cyan-text: #82eee9;
 }
 
 * {
@@ -60,6 +61,7 @@ body {
 /* The pixel grid lives on the root element's canvas, so no page-level rule,
    stacking context, or stale body class can remove it. */
 .dark-theme {
+  --card-surface: #3b2b5b;
   background-color: var(--dark-ink);
   background-image:
     linear-gradient(var(--dark-grid) 1px, transparent 1px),
@@ -71,6 +73,10 @@ body {
   --accent-pink-text: #a8004e;
   --accent-orange-text: #8a4a00;
   --accent-cyan-text: #08605d;
+  --theme-switch-track: #f2b94b;
+  --theme-switch-thumb: #fffdf3;
+  --theme-switch-border: #25203e;
+  --card-surface: #fffaf0;
   background-color: var(--light-ink);
   background-image:
     linear-gradient(var(--light-grid) 1px, transparent 1px),

@@ -186,7 +186,11 @@ const recordLinks = (title: string, links: { label: string; url: string }[]) => 
         .sort((left, right) => (section.direction === "asc" ? 1 : -1) * (new Date(left.date).getTime() - new Date(right.date).getTime()))
         .slice(0, section.itemLimit ?? ctfs.length)
         .map((ctf) => <article class="portfolio-timeline-entry">
-          <div class="portfolio-timeline-date">{formatDate(ctf.date)}</div>
+          <div class="portfolio-timeline-date">
+            <span class="portfolio-timeline-date-label">EVENT LOG</span>
+            <time datetime={ctf.date}>{formatDate(ctf.date)}</time>
+            <span class="portfolio-timeline-date-meta">CTF RECORD</span>
+          </div>
           <div class="portfolio-timeline-content">
             <p class="portfolio-kicker">{ctf.event || ctf.title} · {ctf.challengeCount}</p>
             <h3>{ctf.title}</h3>

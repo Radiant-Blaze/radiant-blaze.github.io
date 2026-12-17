@@ -13,6 +13,9 @@ const applyTheme = (theme: Theme): void => {
   const light = theme === "light";
   root.classList.toggle("light-theme", light);
   root.classList.toggle("dark-theme", !light);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", light ? "#fff7de" : "#1f1735");
   document.querySelectorAll<HTMLElement>("[data-theme-toggle]").forEach((button) => {
     if (button instanceof HTMLInputElement) button.checked = light;
     button.setAttribute("aria-label", `Switch to ${light ? "dark" : "light"} theme`);

@@ -102,7 +102,7 @@
 .portfolio-section-heading {
   margin-bottom: 22px;
   padding-bottom: 12px;
-  border-bottom: 2px dashed #4b416b;
+  border-bottom: 2px dashed var(--surface-border);
 }
 .portfolio-nav {
   display: flex;
@@ -211,8 +211,8 @@
   align-items: center;
   min-height: 34px;
   padding: 7px 10px;
-  border: 2px solid var(--text);
-  background: color-mix(in srgb, var(--accent-cyan) 7%, var(--panel));
+  border: 3px solid var(--text);
+  background: var(--card-surface);
   box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent-pink) 65%, transparent);
   font-size: clamp(7px, 0.75vw, 8px);
   line-height: 1.35;
@@ -275,6 +275,8 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
   align-items: center;
   gap: clamp(20px, 4vw, 48px);
+  border-top-color: var(--accent-cyan);
+  background: var(--card-surface);
 }
 .portfolio-card-copy,
 .portfolio-card-details {
@@ -289,7 +291,7 @@
 .portfolio-card-details {
   padding: 16px;
   border-left: 2px dashed var(--muted);
-  background: var(--shadow);
+  background: color-mix(in srgb, var(--card-surface) 78%, var(--ink));
 }
 .portfolio-image {
   display: block;
@@ -338,7 +340,9 @@
 }
 .portfolio-tags li {
   padding: 7px 9px;
-  border: 2px solid var(--text);
+  border: 3px solid var(--text);
+  background: var(--card-surface);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent-pink) 65%, transparent);
   color: var(--text);
   font-size: 7px;
   line-height: 1.5;
@@ -352,6 +356,9 @@
 }
 .portfolio-actions .pixel-button {
   min-width: 0;
+  flex: 1 1 150px;
+  justify-content: center;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 .portfolio-timeline {
@@ -368,10 +375,46 @@
   gap: 18px;
 }
 .portfolio-timeline-date {
-  padding-top: 20px;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 112px;
+  padding: 18px 14px 16px 18px;
+  border: 3px solid var(--surface-border);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-cyan) 8%, transparent), transparent 58%),
+    var(--card-surface);
+  box-shadow: 4px 4px 0 var(--shadow);
   color: var(--text);
   font-size: 8px;
   line-height: 1.8;
+}
+.portfolio-timeline-date::before {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 5px;
+  height: calc(100% + 6px);
+  background: var(--accent-pink);
+  content: "";
+}
+.portfolio-timeline-date-label,
+.portfolio-timeline-date-meta {
+  color: var(--accent-cyan-text);
+  font-size: 6px;
+  letter-spacing: .08em;
+}
+.portfolio-timeline-date time {
+  color: var(--accent-orange-text);
+  font-size: 8px;
+  line-height: 1.7;
+}
+.portfolio-timeline-date-meta {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--surface-border);
+  color: var(--muted);
 }
 .portfolio-timeline-content {
   min-width: 0;
@@ -492,6 +535,16 @@
 .portfolio-detail-nav-links a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 800px) {
   .portfolio-detail-body { font-size: 15px; }
+  .portfolio-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .portfolio-card-details {
+    padding: 16px 0 0;
+    border-top: 2px dashed var(--muted);
+    border-left: 0;
+    background: transparent;
+  }
   .portfolio-skill-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
