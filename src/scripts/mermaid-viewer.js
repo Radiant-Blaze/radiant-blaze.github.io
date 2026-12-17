@@ -94,19 +94,13 @@ const mermaidConfig = (tokens) => ({
 
 let mermaidPromise = null;
 
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
 const waitForFonts = async () => {
   if (!document.fonts) return;
-  // `document.fonts.ready` can resolve before the first layout requests the
-  // page fonts, so force a layout and then wait for the loading batch.
   try {
-    await nextFrame();
-    await document.fonts.ready;
-    const deadline = performance.now() + 2000;
-    while (document.fonts.status === "loading" && performance.now() < deadline) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((resolve) => setTimeout(resolve, 300)),
+    ]);
   } catch {
     // Missing fonts must not block the diagram renderer.
   }
@@ -126,6 +120,18 @@ const loadMermaid = () => {
       });
   }
   return mermaidPromise;
+};
+
+const prefetchMermaid = (root = document) => {
+  if (!(root ?? document).querySelector(BLOCK_SELECTOR)) return;
+  const run = () => {
+    void loadMermaid().catch(() => {});
+  };
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(run, { timeout: 1000 });
+  } else {
+    setTimeout(run, 1);
+  }
 };
 
 const svgAccessibility = (svg) => {
@@ -198,6 +204,7 @@ class DiagramViewer {
   }
 
   schedule(root, themeChange, force = false) {
+    prefetchMermaid(root);
     const generation = ++this.generation;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
