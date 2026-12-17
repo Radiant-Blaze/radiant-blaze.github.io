@@ -27,7 +27,7 @@ const DIAGRAM_FALLBACK_KEYS = Object.fromEntries(
   Object.values(DIAGRAM_TOKENS).map(({ key, fallback }) => [fallback.toLowerCase(), key]),
 );
 DIAGRAM_FALLBACK_KEYS["#272044"] = "panel";
-const DIAGRAM_NEAR_VIEWPORT = "800px 0px";
+const DIAGRAM_NEAR_VIEWPORT = "200px 0px";
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 0.25;
@@ -215,7 +215,7 @@ class DiagramViewer {
   nearViewport(pre) {
     if (!pre) return false;
     const rect = pre.getBoundingClientRect();
-    return rect.bottom >= -800 && rect.top <= innerHeight + 800;
+    return rect.bottom >= -200 && rect.top <= innerHeight + 200;
   }
 
   observeUntilVisible(blocks, root, themeChange) {
