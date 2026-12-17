@@ -19,9 +19,9 @@ const DIAGRAM_TOKENS = {
   "--muted": { key: "muted", fallback: "#baaed6" },
   // Text-safe accents: identical in the dark theme and darkened in the light
   // theme so node borders and labels stay legible on the light panel.
-  "--accent-pink-text": { key: "pink", fallback: "#ff5e9d" },
+  "--accent-pink": { key: "pink", fallback: "#ff5e9d" },
   "--accent-orange": { key: "orange", fallback: "#ffb347" },
-  "--accent-cyan-text": { key: "cyan", fallback: "#65e7e3" },
+  "--accent-cyan": { key: "cyan", fallback: "#65e7e3" },
 };
 const DIAGRAM_FALLBACK_KEYS = Object.fromEntries(
   Object.values(DIAGRAM_TOKENS).map(({ key, fallback }) => [fallback.toLowerCase(), key]),
