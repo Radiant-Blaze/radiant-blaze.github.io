@@ -27,7 +27,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: baseline;
   gap: 15px;
-  border-bottom: 2px dashed #4b416b;
+  border-bottom: 2px dashed var(--surface-border);
   color: var(--muted);
   font-size: 7px;
   padding: 9px 0;
@@ -80,15 +80,21 @@
   padding: 7px 0;
 }
 .save-list a {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 0;
+}
+.save-list li + li {
+  border-top: 2px dashed var(--surface-border);
 }
 .save-year {
   display: inline-grid;
-  min-width: 58px;
-  min-height: 32px;
+  width: fit-content;
+  min-width: 72px;
+  min-height: 34px;
   padding: 0 6px;
   place-items: center;
   border: 2px solid var(--accent-cyan);
@@ -105,16 +111,16 @@
 }
 .save-list small {
   display: inline-grid;
-  min-width: 28px;
-  min-height: 24px;
-  padding: 0 5px;
+  min-width: 38px;
+  min-height: 34px;
+  padding: 0 8px;
   place-items: center;
   border: 2px solid var(--accent-pink);
   border-radius: 3px;
   color: var(--accent-pink-text);
   background: color-mix(in srgb, var(--accent-pink) 10%, var(--panel));
   box-shadow: 2px 2px 0 var(--shadow);
-  font: 700 7px/1.2 var(--font-ui);
+  font: 700 8px/1.2 var(--font-ui);
 }
 .save-list a:hover,
 .region-list a:hover {
@@ -208,8 +214,8 @@
 .tag-database summary span,
 .year-database summary span { float: right; color: var(--accent-orange-text); }
 .tag-database[open] summary,
-.year-database[open] summary { border-bottom: 2px dashed #4b416b; }
-.database-filter { width: calc(100% - 24px); margin: 12px; box-sizing: border-box; border: 3px solid var(--text); background: var(--shadow); color: var(--text); font: 8px "Press Start 2P", monospace; padding: 10px; }
+.year-database[open] summary { border-bottom: 2px dashed var(--surface-border); }
+.database-filter { width: calc(100% - 24px); margin: 12px; box-sizing: border-box; border: 3px solid var(--text); background: var(--panel); color: var(--text); font: 8px "Press Start 2P", monospace; padding: 10px; }
 .filter-pill small { color: var(--accent-orange-text); font-size: 7px; }
 .tag-database .search-pills,
 .year-database .search-pills { padding: 0 12px 12px; max-height: 170px; overflow-y: auto; }

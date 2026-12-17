@@ -13,6 +13,10 @@
   --text: var(--light-text);
   --muted: var(--light-muted);
   --shadow: var(--light-shadow);
+  --surface-border: var(--light-border);
+}
+.dark-theme {
+  --surface-border: #67558a;
 }
 /* Code blocks, terminal panels and the dark 404 display keep the luminous
    accents because their backgrounds stay dark in both themes. */

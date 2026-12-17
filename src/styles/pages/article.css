@@ -52,7 +52,7 @@
 .listing-entry h2 { margin-bottom: 9px; }
 .listing-event { color: var(--accent-orange-text) !important; font-size: 8px !important; margin: 0 0 9px !important; letter-spacing: .05em; }
 .listing-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 15px; }
-.listing-tag { border: 2px solid #4b416b; color: var(--accent-cyan-text); font-size: 6px; padding: 5px 6px; }
+.listing-tag { border: 2px solid var(--surface-border); color: var(--accent-cyan-text); font-size: 6px; padding: 5px 6px; }
 .listing-entry__action { flex: 0 0 auto; white-space: nowrap; }
 .listing-entry .quest-meta { margin: 0; }
 .quest-article > :first-child {

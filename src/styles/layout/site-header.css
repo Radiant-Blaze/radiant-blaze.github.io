@@ -80,7 +80,7 @@ footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 8px;
   min-width: 0;
 }
 .home-nav a,
@@ -88,12 +88,15 @@ footer {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 5px;
-  min-width: 78px;
-  padding: 9px 12px;
-  border: 2px solid transparent;
+  gap: 6px;
+  min-width: 84px;
+  min-height: 62px;
+  padding: 9px 10px;
+  border: 3px solid var(--surface-border);
+  background: var(--panel);
+  box-shadow: 3px 3px 0 var(--shadow);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
   text-decoration: none;
   transition:
     transform var(--motion-interaction) var(--motion-pixel-ease),
@@ -114,9 +117,10 @@ footer {
 }
 .home-nav a:hover,
 .quest-nav a:hover {
-  transform: translateY(-2px);
+  transform: translate(2px, 2px);
   border-color: var(--text);
   background: rgba(101, 231, 227, 0.1);
+  box-shadow: 1px 1px 0 var(--accent-pink);
   color: var(--text);
 }
 .home-nav a:focus-visible,
@@ -126,7 +130,7 @@ footer {
 }
 .home-nav a[aria-current="page"],
 .quest-nav a[aria-current="page"] {
-  border-color: var(--dark-shadow);
+  border-color: var(--text);
   background: var(--accent-cyan);
   box-shadow: 3px 3px 0 var(--accent-pink);
   color: var(--dark-shadow);
