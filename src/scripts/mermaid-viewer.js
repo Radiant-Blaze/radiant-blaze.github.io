@@ -14,7 +14,7 @@ const VIEWER_KEY = "__radiantBlazeDiagramViewer";
 const BLOCK_SELECTOR = 'pre > code[data-language="mermaid"]';
 const MERMAID_FONT_FALLBACK = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
 const DIAGRAM_TOKENS = {
-  "--panel": { key: "panel", fallback: "#272044" },
+  "--panel": { key: "panel", fallback: "#30234d" },
   "--text": { key: "text", fallback: "#fff7de" },
   "--muted": { key: "muted", fallback: "#baaed6" },
   // Text-safe accents: identical in the dark theme and darkened in the light
@@ -26,6 +26,7 @@ const DIAGRAM_TOKENS = {
 const DIAGRAM_FALLBACK_KEYS = Object.fromEntries(
   Object.values(DIAGRAM_TOKENS).map(({ key, fallback }) => [fallback.toLowerCase(), key]),
 );
+DIAGRAM_FALLBACK_KEYS["#272044"] = "panel";
 const DIAGRAM_NEAR_VIEWPORT = "200px 0px";
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 3;
