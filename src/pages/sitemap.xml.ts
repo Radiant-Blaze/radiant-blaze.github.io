@@ -46,7 +46,7 @@ export const GET: APIRoute = async () => {
     }
   }
 
-  const xml = `<?xml version='1.0' encoding='utf-8'?>\n<urlset xmlns="${NAMESPACE}">\n${entries
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="${NAMESPACE}">\n${entries
     .map(({ loc }) => `  <url>\n    <loc>${escapeXml(loc)}</loc>\n  </url>`)
     .join("\n")}\n</urlset>\n`;
 

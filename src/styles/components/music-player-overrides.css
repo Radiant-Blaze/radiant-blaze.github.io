@@ -474,10 +474,11 @@
     width: 100%;
     min-height: 46px;
   }
-  body:not(.content-document):not(.listing-document):not(.search-document) #rb-music-root .rb-music-player {
+  body:not(.content-document) #rb-music-root .rb-music-player {
     position: fixed;
     right: max(10px, env(safe-area-inset-right));
     bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 1001;
     width: min(370px, calc(100vw - 20px));
     max-width: calc(100vw - 20px);
     max-height: 72vh;

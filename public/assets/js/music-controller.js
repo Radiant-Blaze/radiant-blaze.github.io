@@ -341,6 +341,20 @@
     render();
   }
 
+  // Keep open/close control on the persistent dock across Astro page swaps.
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const action = target.closest('#rb-music-root [data-music-action="open"], #rb-music-root [data-music-action="close"]')?.dataset.musicAction;
+    if (!action) return;
+    const player = document.getElementById("rb-music-player");
+    if (!player) return;
+    event.preventDefault();
+    player.hidden = action !== "open";
+    player.classList.remove("is-closing");
+    document.querySelector('#rb-music-root [data-music-action="open"]')?.setAttribute("aria-expanded", String(action === "open"));
+  }, true);
+
   function bindEvents() {
     document.addEventListener("change", (event) => {
       const target = event.target;

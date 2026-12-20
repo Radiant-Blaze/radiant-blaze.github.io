@@ -143,6 +143,7 @@ const renderBlog = (model) => {
   const posts = model.posts;
   const currentCategory = params.get("category");
   const currentYear = params.get("year");
+  const blogSort = params.get("sort") || "recent";
   const blurbs = model.site.categoryBlurbs || {};
   const isSearchPage = Boolean(document.querySelector("[data-search]"));
   const blogList = document.querySelector("[data-category-dynamic]");
@@ -203,7 +204,7 @@ const renderBlog = (model) => {
   }
 
   document.querySelectorAll("[data-quest-list]").forEach((list) => {
-    let visiblePosts = posts;
+    let visiblePosts = [...posts];
     if (list.hasAttribute("data-category-dynamic") && currentCategory) {
       visiblePosts = posts.filter((post) => post.category === currentCategory);
     } else if (list.dataset.category) {
@@ -211,6 +212,11 @@ const renderBlog = (model) => {
     }
 
     if (list === blogList) {
+      visiblePosts.sort((left, right) => blogSort === "oldest"
+        ? String(left.date).localeCompare(String(right.date)) || left.title.localeCompare(right.title)
+        : blogSort === "name"
+          ? left.title.localeCompare(right.title)
+          : String(right.date).localeCompare(String(left.date)) || left.title.localeCompare(right.title));
       const term = blogQuery.toLowerCase();
       if (term) {
         visiblePosts = visiblePosts.filter((post) => matchesBlogPost(post, term));
@@ -752,7 +758,30 @@ const pageNeedsModel = () => {
       || hasActiveParam("sort", ["recent"])
       || hasActiveParam("category", ["all"]);
   }
-  return hasActiveParam("q") || hasActiveParam("category");
+  return hasActiveParam("q") || hasActiveParam("category") || hasActiveParam("sort", ["recent"]);
+};
+
+const initDeferredBlogSort = (generation) => {
+  const sort = document.querySelector("[data-blog-sort]");
+  if (!sort) return;
+  sort.value = params.get("sort") || "recent";
+  sort.addEventListener("change", () => {
+    const url = new URL(location.href);
+    if (sort.value === "recent") url.searchParams.delete("sort");
+    else url.searchParams.set("sort", sort.value);
+    url.searchParams.delete("pg");
+    history.replaceState(null, "", url);
+    params = new URLSearchParams(location.search);
+    requestedPage = 1;
+    void initPageForSort(generation);
+  });
+};
+
+const initPageForSort = async (generation) => {
+  try {
+    const model = await loadReadModel();
+    if (generation === initGeneration) renderModel(model);
+  } catch (error) { failReadModel(generation, error); }
 };
 
 // The static CTF listing keeps its sort/category selects live. Reflect a change
@@ -807,6 +836,9 @@ export const initPage = async () => {
   const generation = ++initGeneration;
   params = new URLSearchParams(location.search);
   requestedPage = Math.max(1, parseInt(params.get("pg"), 10) || 1);
+  const blogSort = document.querySelector("[data-blog-sort]");
+  if (blogSort) blogSort.value = params.get("sort") || "recent";
+  initDeferredBlogSort(generation);
   if (!pageNeedsModel()) {
     // The server-rendered first page already matches the URL. Keep the CTF
     // controls working without holding the SPA loader for the read model.
