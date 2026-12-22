@@ -6,6 +6,18 @@ Run `npm run content:sync` to discover files and update those indexes, or `npm r
 
 Astro glob loaders in `src/content.config.ts` load Markdown and event JSON. `src/lib/article-data.ts` joins collections to the authored order files for routes, navigation, projections, and sitemap generation.
 
+## Portfolio project entries
+
+Portfolio projects live in `content/portfolio/projects/*.md` with `type: project` frontmatter. Each entry requires `title`, `description`, and `category`; optional fields are `technologies`, `tags`, `image`, `links`, `date`, `featured`, `published`, and `order`. The filename becomes the detail-route slug (`/portfolio/projects/{slug}.html`).
+
+Authoring conventions used by the existing entries:
+
+- Use a concise sentence-case `description`; it appears on the card and in page metadata.
+- Put external repository links under `links` with an uppercase label such as `SOURCE CODE`.
+- Keep `order` in the existing 1, 2, 3… sequence and set `date` to the publication date (`YYYY-MM-DD`).
+- Use lowercase kebab-case `tags` and a title-cased `category`; project filters are derived from `category` and `technologies`.
+- The Markdown body is the project detail content; keep claims tied to what the repository actually implements.
+
 ## Converter
 
 `src/lib/markdown-converter/` is independent of site directories and schemas:
