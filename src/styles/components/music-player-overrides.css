@@ -462,6 +462,9 @@
   body:not(.content-document):not(.listing-document):not(.search-document) #rb-music-root {
     position: static;
     inset: auto;
+    /* In flow it must not keep the floating dock's 1000 layer: as a flex item
+       that z-index would paint it over the open mobile nav. */
+    z-index: auto;
     width: calc(100% - 28px);
     max-width: none;
     margin: 8px auto 0;
