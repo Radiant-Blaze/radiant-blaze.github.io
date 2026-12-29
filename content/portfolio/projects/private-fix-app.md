@@ -14,3 +14,5 @@ published: true
 Private Fix App brings phone maintenance and diagnostics together in an Android app. It includes review-first storage cleanup, battery and thermal diagnostics, read-only system audits, and local reports.
 
 The app is designed to keep data on-device: it has no accounts, ads, analytics, tracking, or `INTERNET` permission. Deletions require explicit review, and scheduled scans only notify.
+
+Latest release: **`1.7.0`** (versionCode 11). The optional foreground battery monitor now restarts after device reboot, quickshot, or an app update when the user had it enabled and notifications are allowed; a monitor stopped from its notification or Settings stays stopped.
