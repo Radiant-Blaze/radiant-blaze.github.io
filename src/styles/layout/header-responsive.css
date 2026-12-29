@@ -57,13 +57,27 @@
   .top-bar.site-header.is-menu-closing .home-nav,
   .quest-top.site-header.is-menu-open .quest-nav,
   .quest-top.site-header.is-menu-closing .quest-nav {
+    /* Keep the open menu in the header's grid flow. An absolutely positioned
+       menu sits on top of the in-flow music dock that follows the header. */
+    position: static;
+    inset: auto;
+    grid-area: nav;
     display: flex;
+    width: 100%;
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 2px dashed var(--muted);
+    background: transparent;
+    box-shadow: none;
   }
-  .home-nav a,
-  .quest-nav a {
+  .top-bar.site-header .home-nav a,
+  .quest-top.site-header .quest-nav a {
+    /* Equal-width tracks keep the four tiles evenly spaced now that the
+       open menu sits in flow instead of a padded absolute panel. */
+    flex: 1 1 0;
     min-width: 0;
     min-height: 54px;
-    padding: 7px 8px;
+    padding: 7px 4px;
     font-size: 9px;
     white-space: nowrap;
   }
